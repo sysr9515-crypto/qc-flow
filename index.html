@@ -1,0 +1,1272 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QC Flow ｜ QC七つ道具</title>
+<style>*{box-sizing:border-box}
+:root{font-family:"Segoe UI","Yu Gothic UI","Meiryo",sans-serif;font-size:14px;color-scheme:light}
+body{--text:#102f36;--muted:#547079;--faint:#708b91;--accent:#00796f;--hover:#e3f5f1;--active:#cff4e9;--white:#fff;--surface:#ffffffed;--panel:#ffffffef;--soft:#f1f8f7;--edge:#dce9e9;--stroke:#2362651f;--bg:#ebf8f6;--primary:#008578;--shadow:0 6px 26px #194d5210;--danger:#ba3047;margin:0;color:var(--text);background:var(--bg);font-variant-numeric:tabular-nums}
+.dark{color-scheme:dark;--text:#f1f6ff;--muted:#a7b8d5;--faint:#94a9cc;--accent:#80e9d5;--hover:#283856;--active:#1a434e;--white:#16213a;--surface:#111a33ee;--panel:#111d37ed;--soft:#1d2c47;--edge:#31405d;--stroke:#95b7ed38;--bg:#080e21;--primary:#087a74;--shadow:0 8px 26px #01061624;--danger:#ff9dac}
+.sky,.halo,canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+.sky{z-index:-1;overflow:hidden;background:linear-gradient(145deg,#eaf6f9 10%,#cdf4ea 52%,#e7f5fa 95%)}
+.halo{background:radial-gradient(ellipse 35% 40% at 61% 9%,#72e2c16e,transparent),radial-gradient(ellipse 52% 60% at 86% 88%,#89dfeb61,transparent)}
+.dark .sky{background:linear-gradient(162deg,#0f1a3a,#070e23 80%)}
+.dark .halo{background:radial-gradient(ellipse 35% 40% at 70% 12%,#6130b8a3,transparent),radial-gradient(ellipse at 20% 40%,#1a538582,transparent 62%)}
+button,input,select,textarea{font:inherit;color:inherit;min-width:0}
+button,select{border:1px solid var(--stroke);cursor:pointer;white-space:nowrap;min-height:39px;border-radius:10px;background:var(--white);padding:0 14px;transition:background-color .14s,border-color .14s,transform .14s,box-shadow .14s}
+button{display:inline-flex;align-items:center;justify-content:center;font-weight:600;gap:8px}
+button:hover:not(:disabled),select:hover{border-color:var(--accent);color:var(--accent);background-color:var(--hover)}
+button:active:not(:disabled){transform:translateY(1px)}button:disabled{opacity:.32;cursor:default}
+.primary,.primary:hover:not(:disabled){border-color:transparent;background:linear-gradient(120deg,#009382,#00776e);color:white;box-shadow:0 3px 10px #04726825}
+.primary:hover:not(:disabled){filter:brightness(1.1);transform:translateY(-1px)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+svg{flex-shrink:0;vertical-align:middle}
+.icon{background:transparent;border:1px solid transparent;min-height:34px;width:34px;padding:0;color:var(--muted)}
+.icon.active{color:var(--accent);background:var(--hover)}
+header,#right,#saved,.brand,.row,.tools,.actions,h2,h1,.entryactions,.hint,.counter,.lang,.below,#pagination,.checks,#insight,.inline,#opt,#opt label,.tool i,.titleinput{display:flex;align-items:center}
+header{height:70px;padding:0 clamp(20px,3.1vw,64px);background:var(--surface);border-bottom:1px solid var(--stroke);gap:22px}
+.brand{font-size:24px;font-weight:760;letter-spacing:-1px}
+.brand svg{margin-right:10px}.brand span{color:var(--accent);font-weight:650;margin-left:4px}
+.subtitle{padding-left:23px;border-left:1px solid var(--edge);font-weight:620;color:var(--muted);letter-spacing:.04em}
+#right{margin-left:auto;gap:8px}
+#saved{font-size:12px;color:var(--muted);gap:6px;margin-right:17px}
+#saved svg{color:var(--accent);width:16px}
+.lang{gap:4px;border-right:1px solid var(--edge);padding-right:12px}.lang svg{display:none}
+.lang select{min-height:34px;font-weight:600;font-size:13px;padding:0 8px}
+#layout{max-width:1750px;padding:0 clamp(20px,3.1vw,64px);display:grid;grid-template-columns:209px minmax(0,1fr);margin:30px auto 0;gap:clamp(20px,2vw,36px)}
+aside{align-self:start;background:var(--surface);border:1px solid var(--stroke);box-shadow:var(--shadow);padding:20px 11px 14px;border-radius:21px;backdrop-filter:blur(16px)}
+.cap{font-size:12px;font-weight:650;color:var(--faint);letter-spacing:.07em;padding:0 12px 13px}
+nav{display:grid;gap:5px}
+.tool{background:transparent;border:1px solid transparent;justify-content:flex-start;text-align:left;min-height:66px;gap:11px;padding:9px 11px;border-radius:13px;white-space:normal;font-size:14px}
+.tool i{height:35px;width:35px;justify-content:center;flex:none;border-radius:10px;background:var(--soft);color:var(--muted)}
+.tool svg{width:20px;height:20px}.tool small,.choices small{display:block;color:var(--muted);font-weight:450;font-size:11.5px;line-height:1.35;margin-top:4px}
+.picked{background:var(--active);color:var(--accent)}
+.picked i{background:var(--primary);color:white}
+#guide{border-top:1px solid var(--edge);padding-top:12px;margin:13px 7px 0}
+.guide{width:100%;color:var(--accent);background:var(--soft);border-color:transparent;font-size:13px}
+.row,.below,.checks{justify-content:space-between;gap:12px}
+h1,h2,p{margin:0}h1{letter-spacing:.02em;font-size:clamp(26px,2.1vw,34px);gap:8px}
+.heading{padding:3px 1px 22px;flex-wrap:wrap}
+.heading p{color:var(--muted);margin-top:6px;font-weight:500}
+.heading .actions button{min-height:42px;box-shadow:0 2px 6px #0b545809}
+.actions{gap:9px;justify-content:flex-end;flex-wrap:wrap}
+.work{display:grid;grid-template-columns:minmax(326px,36fr) minmax(0,64fr);gap:18px;align-items:start}
+.panel,dialog{background:var(--panel);border:1px solid var(--stroke);border-radius:20px;box-shadow:var(--shadow);backdrop-filter:blur(17px)}
+.panel{padding:18px 21px 19px;min-width:0}
+h2{font-size:17px;font-weight:650;gap:9px}
+h2>svg{color:var(--accent);width:21px;height:21px}
+h2 small{background:var(--hover);color:var(--accent);font-weight:600;font-size:11px;letter-spacing:.01em;padding:4px 8px;border-radius:18px}
+.sectiontitle{gap:4px}.tools{gap:0}.tools .icon{width:30px}
+.entryactions{gap:6px;margin:11px 0 14px;flex-wrap:wrap}
+.mini{font-size:12px;color:var(--muted);background:var(--soft);border:0;min-height:33px;gap:6px;padding:0 10px;border-radius:8px}
+.mini svg,.hint svg{width:15px}
+#table,.raw{overflow:auto;max-height:clamp(310px,53vh,650px);border:1px solid var(--edge);border-radius:12px;scrollbar-color:var(--stroke) transparent;scrollbar-width:thin}
+table{width:100%;border-spacing:0;border-collapse:separate;table-layout:fixed}
+th{position:sticky;top:0;z-index:1;color:var(--muted);background:var(--soft);font-size:12px;font-weight:620;height:37px;padding:0 8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left}
+th:first-child,td:first-child{width:34px;text-align:center;color:var(--faint);font-size:12px}
+th:last-child,td:last-child{width:32px;text-align:center}
+td,th{border-right:1px solid var(--edge);border-bottom:1px solid var(--edge)}
+td{padding:0;background:var(--white)}td:last-child,th:last-child{border-right:none}
+tbody tr:last-child td{border-bottom:none}
+td input{height:44px;border:none;padding:0 10px;background:transparent;width:100%;font-size:15px}
+td input:focus{background:var(--hover);outline:none;box-shadow:inset 0 0 0 2px var(--accent)}
+td input.bad{box-shadow:inset 0 0 0 1.5px var(--danger)}
+td:focus-within{background:var(--soft)}
+td .delete{width:28px;min-height:30px;opacity:.64}.delete svg{width:15px}
+.delete:hover:not(:disabled){color:var(--danger);border-color:transparent}
+.count th:nth-child(3){width:126px}
+.counter{justify-content:center;gap:1px;padding:4px}
+.counter input{width:calc(100% - 69px);padding:0 2px;text-align:center;font-weight:600;height:36px}
+.counter .icon{width:33px;border-color:var(--edge);border-radius:9px}
+.plus{background:var(--primary);color:white}
+.below{flex-wrap:wrap;margin-top:12px;gap:8px}
+.addrow{border:1px dashed var(--stroke);color:var(--accent);background:var(--soft);flex:1;min-width:115px;font-size:13px}
+#pagination{font-size:11px;gap:4px;color:var(--muted)}
+#pagination .icon{width:24px}
+.hint{margin-top:14px;color:var(--muted);font-size:12px;gap:7px;line-height:1.6}
+.checks{margin-top:12px;flex-wrap:wrap;gap:5px}.checks button{font-size:12px;padding:0 10px}
+#error button,#loaderr{color:var(--danger);font-size:13px;white-space:normal;overflow-wrap:anywhere;border:0;background:none;text-align:left;padding:6px}
+.preview{padding-inline:24px}
+.titleinput{gap:5px;margin:14px 0 3px;justify-content:center}
+.titleinput input{border:1px solid transparent;background:transparent;font-weight:650;font-size:clamp(17px,1.35vw,23px);width:100%;padding:5px 35px 5px 8px;text-align:center;border-radius:8px}
+.titleinput input:hover,.titleinput input:focus{background:var(--soft);border-color:var(--edge)}
+.titleinput label{cursor:pointer;margin-left:-36px;color:var(--faint);padding:4px}.titleinput svg{width:16px}
+#opt{min-height:31px;gap:6px 16px;flex-wrap:wrap;font-size:12px;color:var(--muted);justify-content:flex-end}
+#opt:empty{min-height:9px}
+#opt label,.inline{gap:6px;cursor:pointer}
+#opt select{font-weight:600;padding:0 6px;background:var(--soft);min-height:30px;color:var(--text);border:0}
+input[type=checkbox]{accent-color:var(--primary);width:16px;height:16px;cursor:pointer}
+.plot{overflow:auto;max-height:580px;scrollbar-color:var(--stroke) transparent;scrollbar-width:thin}
+.plot>svg{display:block;width:100%;height:auto;min-width:var(--plot-width)}
+.empty{display:grid;place-content:center;justify-items:center;gap:15px;min-height:300px;color:var(--muted)}
+.empty svg{width:56px;height:56px;opacity:.45}
+#stats{display:flex;margin-top:12px;background:var(--soft);border:1px solid var(--stroke);border-radius:14px;padding:15px 0}
+#stats div{flex:1;color:var(--muted);font-size:12px;text-align:center;font-weight:550;border-left:1px solid var(--stroke);padding:0 5px;overflow-wrap:anywhere}
+#stats div:first-child{border:0}
+#stats strong{display:block;font-size:clamp(17px,1.5vw,25px);font-weight:680;margin-top:4px;color:var(--text)}
+#stats div:last-child strong{color:var(--accent)}
+#insight{margin-top:15px;gap:9px;color:var(--muted);font-size:13px;line-height:1.6;overflow-wrap:anywhere}
+#insight svg{color:var(--accent)}
+#stats:empty,#insight:empty,#loaderr:empty{display:none}
+.foot{font-size:11px;color:var(--muted);margin:17px 0 32px;text-align:right}
+dialog{padding:22px;color:var(--text);width:min(515px,94vw);max-height:92dvh;background:var(--white)}
+dialog::backdrop{background:#07182d69;backdrop-filter:blur(6px)}
+dialog>.row{margin-bottom:16px}dialog h2{overflow-wrap:anywhere;min-width:0}
+dialog p{color:var(--muted);line-height:1.85;margin:10px 0 18px;overflow-wrap:anywhere}
+dialog .actions{margin-top:17px}
+dialog label:not(.inline){display:grid;font-size:13px;gap:6px;min-width:0;margin:13px 0}
+dialog input:not([type=checkbox]),textarea,dialog select{background:var(--soft);border:1px solid var(--edge);border-radius:9px;padding:10px;min-width:0;width:100%}
+dialog .inline{margin:10px 0}dialog.large{width:min(1350px,96vw)}
+.large .plot{max-height:69vh}.large .plot svg{max-height:68vh}
+.choices{display:grid;gap:8px}.choices button{width:100%;min-height:55px;justify-content:flex-start;white-space:normal;text-align:left;padding-block:11px}
+.choices svg{color:var(--accent)}.choices svg:last-child{margin-left:auto}
+.raw{max-height:154px;margin:10px 0}.raw table{table-layout:auto}.raw td{width:auto;padding:8px;font-size:13px;white-space:nowrap;text-align:left}
+.mapping{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}
+#toast:not(:empty){position:fixed;bottom:24px;left:50%;transform:translateX(-50%);z-index:9;padding:13px 19px;box-shadow:var(--shadow);border-radius:12px;background:#102f36;color:white;overflow-wrap:anywhere}
+.still *{transition:none!important}
+@media(min-width:1540px){#layout{grid-template-columns:230px minmax(0,1fr)}.tool{min-height:73px}.data td input{height:48px}}
+@media(max-width:1280px){
+ #layout{grid-template-columns:181px minmax(0,1fr);gap:16px;padding:0 2%}aside{padding-inline:7px}.tool{gap:7px;padding-inline:6px;font-size:13px}.tool small{font-size:11px}
+ .panel{padding:14px}.work{gap:13px;grid-template-columns:minmax(319px,37fr) minmax(0,63fr)}
+ .heading .actions button{padding:0 10px;font-size:13px;gap:6px}.heading .actions{gap:6px}.heading p{font-size:13px}
+}
+@media(max-width:1000px){
+ header{padding:0 2.5%;height:60px}#layout{display:block;padding-inline:2.5%;margin-top:15px}
+ aside{padding:5px 7px;border-radius:14px;margin-bottom:14px}
+ .cap,#guide,.tool small,.subtitle{display:none}nav{display:flex;overflow-x:auto;scrollbar-width:thin;gap:2px}
+ .tool{min-height:42px;white-space:nowrap;flex:1 0 auto;justify-content:center;padding:6px 10px;border-radius:10px}.tool i{height:24px;width:24px;background:none!important;color:var(--accent)}
+ .tool svg{width:18px}.heading{gap:11px;padding-bottom:14px}.heading p{margin-top:2px}.work{grid-template-columns:310px minmax(0,1fr)}
+ #saved{margin-right:0}.entryactions{gap:4px}.mini{padding:0 7px}
+}
+@media(max-width:830px){
+ .work{grid-template-columns:minmax(0,1fr)}.heading{align-items:flex-start;flex-direction:column}.heading .actions{width:100%;justify-content:flex-start}
+ #table{max-height:323px}.preview{grid-row:auto}.plot>svg{min-width:0}#plot{max-height:420px}
+ .panel{border-radius:15px}.entryactions{margin:7px 0 10px}
+ #saved{display:none}.lang{padding-right:6px}.lang select{font-size:12px}
+ .foot{text-align:left}
+}
+@media(max-width:550px){
+ .brand{font-size:18px}.brand svg{width:28px;margin-right:6px}header{gap:5px;padding:0 10px}#right{gap:2px}.lang select{max-width:83px;padding:0 4px}.lang{padding-right:0;border:none}
+ #right .icon{width:30px}.heading .actions button{flex:1 0 auto;gap:4px;padding:0 6px;font-size:12px}.heading .actions button svg{width:15px}
+ .heading p{font-size:12px;line-height:1.5}.panel{padding:12px}td input{font-size:16px;padding:0 6px;height:43px}h2{font-size:16px}.titleinput{margin-top:5px}.tool{font-size:12px}
+ .heading h1{font-size:24px}.entryactions{flex-wrap:wrap}.hint{font-size:11px}.count th:nth-child(3){width:122px}
+ .plot>svg{min-width:0}.large .plot svg{max-height:none}
+ #stats div{font-size:11px}#stats strong{font-size:15px}#insight{font-size:12px}
+ #layout{margin-top:10px}aside{margin-bottom:9px}
+}
+@media(max-width:385px){#right .icon{width:25px}#right svg{width:16px}.heading .actions button{padding:0 5px}.heading .actions svg{display:none}.entryactions .mini{font-size:11px}.count th:nth-child(3){width:113px}}
+
+
+@media(max-width:1000px){
+ aside{display:flex;align-items:center}nav{flex:1;min-width:0}
+ #guide{display:block;border:none;border-right:1px solid var(--edge);padding:0 6px 0 0;margin:0 5px 0 0;order:-1}
+ .guide{width:38px;padding:0}.guide span{display:none}
+}
+@media(max-width:600px){
+ .tool{padding-inline:8px}.actions button{min-height:42px}
+ .counter .icon{min-height:38px}
+ #opt{justify-content:center}
+ .empty{min-height:180px}
+}
+@media(max-height:800px) and (min-width:1001px){
+ header{height:59px}#layout{margin-top:16px}.heading{padding-bottom:13px}
+ .heading p{margin-top:3px}.titleinput{margin-top:4px}
+ .panel{padding-top:13px;padding-bottom:13px}
+ .plot>svg{max-height:340px!important}
+ #stats{margin-top:6px;padding-block:10px}
+ #insight{margin-top:8px}
+ .tool{min-height:58px}
+}
+
+#chartHint{justify-content:center;color:var(--accent);margin-top:3px;font-size:12px}
+#chartHint[hidden]{display:none}
+.plot [data-mark]{cursor:pointer;touch-action:manipulation}
+.plot [data-mark]:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.plot [data-mark]:hover text,.plot [data-mark]:focus-visible text{text-decoration:underline;text-underline-offset:3px}
+.plot [data-mark]:hover circle{stroke:var(--text)}
+dialog.point-edit{position:fixed;margin:0;inset:auto;width:min(316px,calc(100vw - 16px));padding:16px 18px;border-radius:16px;box-shadow:0 12px 50px #08253b3d;max-width:calc(100vw - 16px)}
+dialog.point-edit::backdrop{background:#08223a12;backdrop-filter:none}
+.point-edit h2{font-size:15px;color:var(--accent)}
+.point-edit small{color:var(--muted);white-space:nowrap}
+.point-edit .edit-col label{display:block;margin:10px 0 5px;font-size:13px;overflow-wrap:anywhere}
+.stepper{display:flex;align-items:center;gap:6px}
+.stepper button{height:43px;width:43px;flex:none;background:var(--soft);color:var(--accent)}
+.stepper input:not([type=checkbox]){font-size:16px;height:43px}
+.stepper input[inputmode=numeric]{text-align:center;font-weight:650}
+.point-edit [role=alert]:not(:empty){color:var(--danger);margin-top:9px;line-height:1.4;font-size:13px;overflow-wrap:anywhere}
+.point-edit .actions button{flex:1;padding:0 7px;min-height:42px}
+
+</style>
+<body>
+<div class="sky" aria-hidden="true"><div class="halo"></div><canvas></canvas></div>
+<header>
+ <div class="brand"><svg width="38" height="38" viewBox="0 0 40 40"><defs><linearGradient id="logo" x2="1" y2="1"><stop stop-color="#00b4a0"/><stop offset="1" stop-color="#007773"/></linearGradient></defs><rect width="40" height="40" rx="12" fill="url(#logo)"/><path d="M10 28v-7m9 7V15m9 13V9" stroke="white" stroke-width="5" stroke-linecap="round"/><circle cx="10" cy="12" r="3" fill="#95f5da"/></svg>QC<span>Flow</span></div>
+ <b class="subtitle">QC七つ道具</b>
+ <div id="right"></div>
+</header>
+<div id="layout">
+ <aside><div class="cap">QC 七つ道具</div><nav></nav><div id="guide"></div></aside>
+ <main></main>
+</div>
+<dialog></dialog><div id="toast" role="status"></div>
+<input type="file" id="file" hidden accept=".csv,.tsv,.txt,text/csv">
+<script>const icons={"Sun":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.85\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-sun\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"4\"></circle><path d=\"M12 2v2\"></path><path d=\"M12 20v2\"></path><path d=\"m4.93 4.93 1.41 1.41\"></path><path d=\"m17.66 17.66 1.41 1.41\"></path><path d=\"M2 12h2\"></path><path d=\"M20 12h2\"></path><path d=\"m6.34 17.66-1.41 1.41\"></path><path d=\"m19.07 4.93-1.41 1.41\"></path></svg>","Moon":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.85\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-moon\" aria-hidden=\"true\"><path d=\"M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401\"></path></svg>","Waves":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.85\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-waves-horizontal\" aria-hidden=\"true\"><path d=\"M2 12q2.5 2 5 0t5 0 5 0 5 0\"></path><path d=\"M2 19q2.5 2 5 0t5 0 5 0 5 0\"></path><path d=\"M2 5q2.5 2 5 0t5 0 5 0 5 0\"></path></svg>","Check":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.85\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-check\" aria-hidden=\"true\"><path d=\"M20 6 9 17l-5-5\"></path></svg>","CircleHelp":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.85\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-circle-question-mark\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"10\"></circle><path d=\"M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3\"></path><path d=\"M12 17h.01\"></path></svg>","ArrowRight":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.85\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-arrow-right\" aria-hidden=\"true\"><path d=\"M5 12h14\"></path><path d=\"m12 5 7 7-7 7\"></path></svg>","Maximize2":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.85\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-maximize2 lucide-maximize-2\" aria-hidden=\"true\"><path d=\"M15 3h6v6\"></path><path d=\"m21 3-7 7\"></path><path d=\"m3 21 7-7\"></path><path d=\"M9 21H3v-6\"></path></svg>","X":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.85\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-x\" aria-hidden=\"true\"><path d=\"M18 6 6 18\"></path><path d=\"m6 6 12 12\"></path></svg>","RotateCcw":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.85\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-rotate-ccw\" aria-hidden=\"true\"><path d=\"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\"></path><path d=\"M3 3v5h5\"></path></svg>","Undo2":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.85\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-undo2 lucide-undo-2\" aria-hidden=\"true\"><path d=\"M9 14 4 9l5-5\"></path><path d=\"M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11\"></path></svg>","Redo2":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.85\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-redo2 lucide-redo-2\" aria-hidden=\"true\"><path d=\"m15 14 5-5-5-5\"></path><path d=\"M20 9H9.5A5.5 5.5 0 0 0 4 14.5A5.5 5.5 0 0 0 9.5 20H13\"></path></svg>","ChevronDown":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.85\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-chevron-down\" aria-hidden=\"true\"><path d=\"m6 9 6 6 6-6\"></path></svg>","ChevronRight":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.85\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-chevron-right\" aria-hidden=\"true\"><path d=\"m9 18 6-6-6-6\"></path></svg>","ChevronLeft":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.85\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-chevron-left\" aria-hidden=\"true\"><path d=\"m15 18-6-6 6-6\"></path></svg>","ImageDown":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.85\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-image-down\" aria-hidden=\"true\"><path d=\"M10.3 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10l-3.1-3.1a2 2 0 0 0-2.814.014L6 21\"></path><path d=\"m14 19 3 3v-5.5\"></path><path d=\"m17 22 3-3\"></path><circle cx=\"9\" cy=\"9\" r=\"2\"></circle></svg>","Download":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.85\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-download\" aria-hidden=\"true\"><path d=\"M12 15V3\"></path><path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\"></path><path d=\"m7 10 5 5 5-5\"></path></svg>","Upload":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.85\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-upload\" aria-hidden=\"true\"><path d=\"M12 3v12\"></path><path d=\"m17 8-5-5-5 5\"></path><path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\"></path></svg>","Plus":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.85\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-plus\" aria-hidden=\"true\"><path d=\"M5 12h14\"></path><path d=\"M12 5v14\"></path></svg>","Minus":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.85\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-minus\" aria-hidden=\"true\"><path d=\"M5 12h14\"></path></svg>","Trash2":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.85\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-trash2 lucide-trash-2\" aria-hidden=\"true\"><path d=\"M10 11v6\"></path><path d=\"M14 11v6\"></path><path d=\"M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6\"></path><path d=\"M3 6h18\"></path><path d=\"M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2\"></path></svg>","Pencil":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.85\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-pencil\" aria-hidden=\"true\"><path d=\"M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z\"></path><path d=\"m15 5 4 4\"></path></svg>","ClipboardPaste":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.85\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-clipboard-paste\" aria-hidden=\"true\"><path d=\"M11 14h10\"></path><path d=\"M16 4h2a2 2 0 0 1 2 2v1.344\"></path><path d=\"m17 18 4-4-4-4\"></path><path d=\"M8 4H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 1.793-1.113\"></path><rect x=\"8\" y=\"2\" width=\"8\" height=\"4\" rx=\"1\"></rect></svg>","Table2":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.85\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-table2 lucide-table-2\" aria-hidden=\"true\"><path d=\"M9 3H5a2 2 0 0 0-2 2v4m6-6h10a2 2 0 0 1 2 2v4M9 3v18m0 0h10a2 2 0 0 0 2-2V9M9 21H5a2 2 0 0 1-2-2V9m0 0h18\"></path></svg>","ChartNoAxesCombined":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.85\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-chart-no-axes-combined\" aria-hidden=\"true\"><path d=\"M12 16v5\"></path><path d=\"M16 14.639V21\"></path><path d=\"M20 10.656V21\"></path><path d=\"m22 3-8.646 8.646a.5.5 0 0 1-.708 0L9.354 8.354a.5.5 0 0 0-.707 0L2 15\"></path><path d=\"M4 18.463V21\"></path><path d=\"M8 14.656V21\"></path></svg>","ChartColumnDecreasing":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.85\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-chart-column-decreasing\" aria-hidden=\"true\"><path d=\"M13 17V9\"></path><path d=\"M18 17v-3\"></path><path d=\"M3 3v16a2 2 0 0 0 2 2h16\"></path><path d=\"M8 17V5\"></path></svg>","ChartScatter":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.85\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-chart-scatter\" aria-hidden=\"true\"><circle cx=\"7.5\" cy=\"7.5\" r=\".5\" fill=\"currentColor\"></circle><circle cx=\"18.5\" cy=\"5.5\" r=\".5\" fill=\"currentColor\"></circle><circle cx=\"11.5\" cy=\"11.5\" r=\".5\" fill=\"currentColor\"></circle><circle cx=\"7.5\" cy=\"16.5\" r=\".5\" fill=\"currentColor\"></circle><circle cx=\"17.5\" cy=\"14.5\" r=\".5\" fill=\"currentColor\"></circle><path d=\"M3 3v16a2 2 0 0 0 2 2h16\"></path></svg>","ChartColumn":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.85\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-chart-column\" aria-hidden=\"true\"><path d=\"M3 3v16a2 2 0 0 0 2 2h16\"></path><path d=\"M18 17V9\"></path><path d=\"M13 17V5\"></path><path d=\"M8 17v-3\"></path></svg>","ChartLine":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.85\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-chart-line\" aria-hidden=\"true\"><path d=\"M3 3v16a2 2 0 0 0 2 2h16\"></path><path d=\"m19 9-5 5-4-4-3 3\"></path></svg>","GitFork":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.85\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-git-fork\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"18\" r=\"3\"></circle><circle cx=\"6\" cy=\"6\" r=\"3\"></circle><circle cx=\"18\" cy=\"6\" r=\"3\"></circle><path d=\"M18 9v2c0 .6-.4 1-1 1H7c-.6 0-1-.4-1-1V9\"></path><path d=\"M12 12v3\"></path></svg>","Layers3":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.85\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-layers\" aria-hidden=\"true\"><path d=\"M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z\"></path><path d=\"M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12\"></path><path d=\"M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17\"></path></svg>","ClipboardCheck":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.85\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-clipboard-check\" aria-hidden=\"true\"><rect width=\"8\" height=\"4\" x=\"8\" y=\"2\" rx=\"1\" ry=\"1\"></rect><path d=\"M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2\"></path><path d=\"m9 14 2 2 4-4\"></path></svg>","MousePointerClick":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.85\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-mouse-pointer-click\" aria-hidden=\"true\"><path d=\"M14 4.1 12 6\"></path><path d=\"m5.1 8-2.9-.8\"></path><path d=\"m6 12-1.9 2\"></path><path d=\"M7.2 2.2 8 5.1\"></path><path d=\"M9.037 9.69a.498.498 0 0 1 .653-.653l11 4.5a.5.5 0 0 1-.074.949l-4.349 1.041a1 1 0 0 0-.74.739l-1.04 4.35a.5.5 0 0 1-.95.074z\"></path></svg>","Lightbulb":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.85\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-lightbulb\" aria-hidden=\"true\"><path d=\"M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5\"></path><path d=\"M9 18h6\"></path><path d=\"M10 22h4\"></path></svg>","SlidersHorizontal":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.85\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-sliders-horizontal\" aria-hidden=\"true\"><path d=\"M10 5H3\"></path><path d=\"M12 19H3\"></path><path d=\"M14 3v4\"></path><path d=\"M16 17v4\"></path><path d=\"M21 12h-9\"></path><path d=\"M21 19h-5\"></path><path d=\"M21 5h-7\"></path><path d=\"M8 10v4\"></path><path d=\"M8 12H3\"></path></svg>","Sparkles":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.85\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-sparkles\" aria-hidden=\"true\"><path d=\"M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z\"></path><path d=\"M20 2v4\"></path><path d=\"M22 4h-4\"></path><circle cx=\"4\" cy=\"20\" r=\"2\"></circle></svg>","Info":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.85\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-info\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"10\"></circle><path d=\"M12 16v-4\"></path><path d=\"M12 8h.01\"></path></svg>","FileSpreadsheet":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.85\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-file-spreadsheet\" aria-hidden=\"true\"><path d=\"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z\"></path><path d=\"M14 2v5a1 1 0 0 0 1 1h5\"></path><path d=\"M8 13h2\"></path><path d=\"M14 13h2\"></path><path d=\"M8 17h2\"></path><path d=\"M14 17h2\"></path></svg>","RefreshCcw":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.85\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-refresh-ccw\" aria-hidden=\"true\"><path d=\"M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\"></path><path d=\"M3 3v5h5\"></path><path d=\"M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16\"></path><path d=\"M16 16h5v5\"></path></svg>","FilePlus2":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.85\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-file-plus-corner\" aria-hidden=\"true\"><path d=\"M11.35 22H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.706.706l3.588 3.588A2.4 2.4 0 0 1 20 8v5.35\"></path><path d=\"M14 2v5a1 1 0 0 0 1 1h5\"></path><path d=\"M14 19h6\"></path><path d=\"M17 16v6\"></path></svg>","CheckCheck":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.85\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-check-check\" aria-hidden=\"true\"><path d=\"M18 6 7 17l-5-5\"></path><path d=\"m22 10-7.5 7.5L13 16\"></path></svg>","CircleAlert":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.85\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-circle-alert\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"10\"></circle><line x1=\"12\" x2=\"12\" y1=\"8\" y2=\"12\"></line><line x1=\"12\" x2=\"12.01\" y1=\"16\" y2=\"16\"></line></svg>","ListChecks":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.85\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-list-checks\" aria-hidden=\"true\"><path d=\"M13 5h8\"></path><path d=\"M13 12h8\"></path><path d=\"M13 19h8\"></path><path d=\"m3 17 2 2 4-4\"></path><path d=\"m3 7 2 2 4-4\"></path></svg>","Play":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.85\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-play\" aria-hidden=\"true\"><path d=\"M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z\"></path></svg>","Pause":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.85\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-pause\" aria-hidden=\"true\"><rect x=\"14\" y=\"3\" width=\"5\" height=\"18\" rx=\"1\"></rect><rect x=\"5\" y=\"3\" width=\"5\" height=\"18\" rx=\"1\"></rect></svg>","PanelLeft":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.85\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-panel-left\" aria-hidden=\"true\"><rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\"></rect><path d=\"M9 3v18\"></path></svg>","ChartPie":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.85\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-chart-pie\" aria-hidden=\"true\"><path d=\"M21 12c.552 0 1.005-.449.95-.998a10 10 0 0 0-8.953-8.951c-.55-.055-.998.398-.998.95v8a1 1 0 0 0 1 1z\"></path><path d=\"M21.21 15.89A10 10 0 1 1 8 2.83\"></path></svg>","Search":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.85\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-search\" aria-hidden=\"true\"><path d=\"m21 21-4.34-4.34\"></path><circle cx=\"11\" cy=\"11\" r=\"8\"></circle></svg>","ArrowUpRight":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.85\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-arrow-up-right\" aria-hidden=\"true\"><path d=\"M7 7h10v10\"></path><path d=\"M7 17 17 7\"></path></svg>","FolderOpen":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.85\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-folder-open\" aria-hidden=\"true\"><path d=\"m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2\"></path></svg>","Hash":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.85\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-hash\" aria-hidden=\"true\"><line x1=\"4\" x2=\"20\" y1=\"9\" y2=\"9\"></line><line x1=\"4\" x2=\"20\" y1=\"15\" y2=\"15\"></line><line x1=\"10\" x2=\"8\" y1=\"3\" y2=\"21\"></line><line x1=\"16\" x2=\"14\" y1=\"3\" y2=\"21\"></line></svg>","CheckCircle2":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.85\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-circle-check\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"10\"></circle><path d=\"m9 12 2 2 4-4\"></path></svg>","Columns3":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.85\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-columns3 lucide-columns-3\" aria-hidden=\"true\"><rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\"></rect><path d=\"M9 3v18\"></path><path d=\"M15 3v18\"></path></svg>","Settings2":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.85\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-settings2 lucide-settings-2\" aria-hidden=\"true\"><path d=\"M14 17H5\"></path><path d=\"M19 7h-9\"></path><circle cx=\"17\" cy=\"17\" r=\"3\"></circle><circle cx=\"7\" cy=\"7\" r=\"3\"></circle></svg>"};
+const languages=['日本語','English','简体中文','Tiếng Việt'], locales=['ja-JP','en-US','zh-CN','vi-VN']
+let lang=0
+try{lang=Number(localStorage.getItem('qcf-language'))||0}catch{}
+if(!languages[lang])lang=0
+const dictionary=new Map()
+function terms(text){
+ for(const row of text.trim().split('\n')){
+ let a=row.split('|');if(a.length!==4)throw Error(row);dictionary.set(a[0],a)
+ }
+}
+function t(key,...v){
+ const line=dictionary.get(key)?.[lang]??key
+ if(!v.length)return line
+ return line.replace(/\{(\d+)\}/g,(_,i)=>v[i]??'')
+}
+terms(`
+QC七つ道具|7 QC Tools|QC七大手法|7 công cụ QC
+パレート図|Pareto chart|排列图|Biểu đồ Pareto
+優先順位を決める|Set priorities|确定优先级|Xác định ưu tiên
+不良の多い項目から、改善の優先順位を見つけます。|Find which defects to tackle first.|按缺陷数量确定改善的优先顺序。|Xác định loại lỗi cần ưu tiên cải thiện.
+不良項目|Defect|缺陷项目|Loại lỗi
+件数|Count|次数|Số lần
+不良項目別の発生件数|Defects by type|各类缺陷发生次数|Số lỗi theo loại
+チェックシート|Check sheet|检查表|Phiếu kiểm tra
+現場で数える|Tally events|现场计数|Ghi nhận tại chỗ
+項目ごとに＋を押すだけで、発生件数を記録できます。|Tap + to record each occurrence.|点击各项的＋记录次数。|Nhấn + để ghi nhận mỗi lần phát sinh.
+チェック項目|Item|检查项目|Hạng mục
+外観検査のチェックシート|Visual inspection|外观检查表|Kiểm tra ngoại quan
+ヒストグラム|Histogram|直方图|Biểu đồ tần số
+ばらつきを見る|See variation|查看分布|Xem độ phân tán
+測定値の分布と、ばらつきの大きさを確認します。|See the distribution and spread of measurements.|查看测量值的分布和离散程度。|Xem phân bố và độ phân tán của số đo.
+測定値|Measurement|测量值|Số đo
+外径のばらつき（mm）|Outer diameter (mm)|外径分布（mm）|Đường kính ngoài (mm)
+特性要因図|Fishbone diagram|因果图|Biểu đồ xương cá
+原因を整理する|Map causes|整理原因|Phân tích nguyên nhân
+問題を魚の頭に、原因の候補を骨に整理します。|Enter the problem as the title and list possible causes.|将问题作为标题，按类别列出可能原因。|Đặt vấn đề làm tiêu đề và liệt kê nguyên nhân có thể.
+大分類|Category|大类|Nhóm
+要因|Cause|原因|Nguyên nhân
+表面にキズが発生する|Surface scratches|表面出现划痕|Bề mặt bị xước
+散布図|Scatter plot|散点图|Biểu đồ phân tán
+2つの関係を見る|Explore correlation|分析相关性|Xem tương quan
+2種類の測定値を組にして、関係の強さを可視化します。|Plot paired measurements to explore their relationship.|用成对的测量值查看两者的关系。|Nhập từng cặp số đo để xem mối liên hệ.
+温度（℃）|Temperature (°C)|温度（℃）|Nhiệt độ (°C)
+強度（N）|Strength (N)|强度（N）|Độ bền (N)
+温度と強度の関係|Temperature vs. strength|温度与强度的关系|Nhiệt độ và độ bền
+X値|X value|X 值|Giá trị X
+Y値|Y value|Y 值|Giá trị Y
+管理図・グラフ|Control chart|控制图与图表|Biểu đồ kiểm soát
+変化を監視する|Monitor trends|监控变化|Theo dõi biến động
+時系列の変化を追い、いつもと違う動きを見つけます。|Track changes over time and spot unusual values.|按时间顺序监控变化，发现异常。|Theo dõi biến động theo thời gian để tìm bất thường.
+時点|Time|时间点|Thời điểm
+加工寸法の推移（mm）|Machined dimensions (mm)|加工尺寸变化（mm）|Kích thước gia công (mm)
+層別|Stratification|分层法|Phân tầng
+グループを比べる|Compare groups|对比组别|So sánh các nhóm
+ラインや作業班などのグループごとに数値を比較します。|Compare values by line, team or other group.|对比不同产线、班组等的数据。|So sánh số liệu giữa các chuyền hoặc tổ.
+グループ|Group|组别|Nhóm
+数値|Value|数值|Giá trị
+ライン別の作業時間（秒）|Cycle time by line (s)|各产线作业时间（秒）|Thời gian theo chuyền (giây)
+キズ|Scratches|划痕|Trầy xước
+汚れ|Stains|污渍|Vết bẩn
+寸法不良|Size error|尺寸不良|Sai kích thước
+打痕|Dents|凹痕|Vết lõm
+変形|Warping|变形|Biến dạng
+異物混入|Debris|混入异物|Dị vật
+その他|Other|其他|Khác
+人|People|人员|Con người
+設備|Equipment|设备|Thiết bị
+材料|Materials|材料|Vật liệu
+方法|Methods|方法|Phương pháp
+環境|Environment|环境|Môi trường
+測定|Measurement|测量|Đo lường
+作業手順の違い|Different procedures|操作步骤不一致|Quy trình khác nhau
+教育不足|Lack of training|培训不足|Thiếu đào tạo
+治具の摩耗|Worn fixtures|夹具磨损|Đồ gá bị mòn
+ガイドのずれ|Misaligned guide|导轨偏移|Lệch thanh dẫn
+表面の硬度差|Uneven hardness|表面硬度差异|Độ cứng không đều
+異物の付着|Residue|异物附着|Dính dị vật
+重ね置き|Stacking|堆叠放置|Xếp chồng
+搬送方法|Handling|搬运方法|Cách vận chuyển
+作業台の汚れ|Dirty bench|工作台脏污|Bàn thao tác bẩn
+確認の見落とし|Missed check|漏检|Bỏ sót kiểm tra
+{0}ライン|Line {0}|{0}线|Chuyền {0}
+未入力です|Required|请填写|Chưa nhập
+数値を入力してください（絶対値は1兆まで）|Use a number from −10¹² to 10¹²|请输入 −10¹² 到 10¹² 的数字|Nhập số từ −10¹² đến 10¹²
+0以上の整数を入力してください|Use a non-negative integer|请输入非负整数|Nhập số nguyên không âm
+{0}行目「{1}」{2}|Row {0} · {1} · {2}|第{0}行「{1}」{2}|Dòng {0} · {1} · {2}
+データを入力すると、ここに図が表示されます。|Enter data to preview your chart.|输入数据后将在此处显示图表。|Nhập dữ liệu để xem biểu đồ.
+合計件数が大きすぎます。|Total count is too large.|总数过大。|Tổng số quá lớn.
+合計件数|Total count|合计次数|Tổng số
+項目数|Categories|项目数|Số mục
+上位2項目の割合|Top two share|前两项占比|Tỷ lệ hai mục đầu
+最多件数|Highest count|最多次数|Cao nhất
+{0} 件|{0}|{0} 次|{0} lần
+{0} 項目|{0}|{0} 项|{0} mục
+件数を入力して集計を始めましょう。|Enter counts to start.|请输入次数。|Nhập số lần để bắt đầu.
+「{0}」が全体の{1}です。上位{2}項目で{3}を占めます。|{0} accounts for {1}. The first {2} categories cover {3}.|「{0}」占{1}。前{2}项共占{3}。|{0} chiếm {1}. {2} mục đầu chiếm {3}.
+最多は「{0}」の{1}件です。|{0} has the most occurrences ({1}).|「{0}」最多，共{1}次。|{0} nhiều nhất với {1} lần.
+構成比 (%)|Share (%)|占比 (%)|Tỷ lệ (%)
+累積比率 (%)|Cumulative (%)|累计占比 (%)|Tích lũy (%)
+{0} 分類|{0}|{0} 类|{0} nhóm
+要因候補|Potential causes|可能原因|Nguyên nhân
+枝ごとに現場で確認し、事実と仮説を切り分けましょう。|Verify each branch on site to separate facts from hypotheses.|逐项现场核实，区分事实与假设。|Kiểm tra tại chỗ để phân biệt thực tế và giả thuyết.
+平均|Mean|平均值|Trung bình
+合計|Sum|总和|Tổng
+データ数|Samples|样本数|Số mẫu
+グループ数|Groups|组数|Số nhóm
+最大の{0}|Highest · {0}|最大 · {0}|Cao nhất · {0}
+{0}が最大のグループは「{1}」です。|Highest {0} by group — {1}.|{0}最高的组是「{1}」。|Nhóm có {0} cao nhất là {1}.
+平均値|Mean|平均值|Trung bình
+標準偏差|Sample SD|样本标准差|Độ lệch chuẩn mẫu
+最小値 {0}、最大値 {1}。{2}階級で集計しました。|Minimum {0}, maximum {1} · {2} bins.|最小值 {0}，最大值 {1}，共{2}组。|Nhỏ nhất {0}, lớn nhất {1} · {2} khoảng.
+下端|Lower edge|下界|Cận dưới
+上端|Upper edge|上界|Cận trên
+度数|Frequency|频数|Tần số
+相関係数 r|Correlation r|相关系数 r|Hệ số tương quan r
+決定係数 R²|R²|决定系数 R²|Hệ số xác định R²
+回帰式 {0}。相関だけでは因果関係は判断できません。|Fit: {0}. Correlation alone does not imply causation.|回归方程 {0}。相关不代表因果。|Hồi quy {0}. Tương quan không chứng minh quan hệ nhân quả.
+各軸に異なる値が2つ以上あると、相関を計算できます。|Both axes need at least two distinct values for correlation.|两个轴均需至少两个不同数值才能计算相关性。|Mỗi trục cần ít nhất hai giá trị khác nhau.
+相関係数|Correlation|相关系数|Tương quan
+傾き|Slope|斜率|Hệ số góc
+切片|Intercept|截距|Hệ số chặn
+上方管理限界 UCL|UCL|上控制限 UCL|Giới hạn trên UCL
+中心線 CL|Center CL|中心线 CL|Đường tâm CL
+下方管理限界 LCL|LCL|下控制限 LCL|Giới hạn dưới LCL
+最小値|Minimum|最小值|Nhỏ nhất
+最大値|Maximum|最大值|Lớn nhất
+入力順に{0}点を表示しています。|{0} points in input order.|按输入顺序显示{0}个点。|{0} điểm theo thứ tự nhập.
+管理限界の計算には連続する2点以上が必要です。|At least two sequential values are required for limits.|计算控制限需要至少两个连续值。|Cần ít nhất hai điểm liên tiếp để tính giới hạn.
+変動がないため管理限界と中心線が一致しています。|No variation. Limits coincide with the center line.|没有变动，控制限与中心线重合。|Không biến động. Giới hạn trùng đường tâm.
+{0}点中、管理限界を超えた点は{1}点です。管理限界は規格値とは異なります。|{1} of {0} points outside control limits. These are not specification limits.|{0}点中有{1}点超出控制限。控制限不同于规格限。|{1}/{0} điểm ngoài giới hạn kiểm soát. Đây không phải giới hạn kỹ thuật.
+限界超過|Outside limits|超限|Ngoài giới hạn
+超過|Yes|是|Có
+未計算|Not calculated|未计算|Chưa tính
+`)
+terms(`
+ツールを選択|Choose a tool|选择工具|Chọn công cụ
+左右の軸をそろえる|Align axes|对齐双轴|Căn hai trục
+累積比率|Cumulative %|累计占比|Tỷ lệ tích lũy
+問題|Problem|问题|Vấn đề
+項目が多すぎます。分類をまとめてください。|Too many categories. Combine similar items.|项目过多，请合并类别。|Quá nhiều mục. Hãy gộp các mục tương tự.
+閉じる|Close|关闭|Đóng
+キャンセル|Cancel|取消|Hủy
+続ける|Continue|继续|Tiếp tục
+この端末に保存済み|Saved locally|已保存到本机|Đã lưu trên máy
+未保存・CSVを出力してください|Not saved · Export CSV|未保存，请导出CSV|Chưa lưu · Hãy xuất CSV
+保存中|Saving|保存中|Đang lưu
+背景の動き|Toggle motion|切换背景动画|Bật/tắt chuyển động
+明るい画面|Light mode|浅色模式|Chế độ sáng
+暗い画面|Dark mode|深色模式|Chế độ tối
+使い方|How to use|使用说明|Hướng dẫn
+目的から選ぶ|Which tool?|按用途选择|Chọn theo mục đích
+新規|New|新建|Tạo mới
+CSV取込|Import CSV|导入CSV|Nhập CSV
+CSV出力|Export CSV|导出CSV|Xuất CSV
+画像保存|Save PNG|保存图片|Lưu PNG
+PNG画像を保存|Download a PNG|下载PNG|Tải PNG
+データ入力|Data entry|输入数据|Nhập dữ liệu
+サンプル|Sample|示例|Mẫu
+元に戻す|Undo|撤销|Hoàn tác
+やり直す|Redo|重做|Làm lại
+貼り付け|Paste|粘贴|Dán
+入力例|Sample data|示例数据|Dữ liệu mẫu
+列名|Columns|列名|Tên cột
+行を追加|Add row|添加行|Thêm dòng
+件数をリセット|Reset counts|次数清零|Đặt lại số đếm
+パレート図へ|To Pareto|转排列图|Sang Pareto
+Excelの表をセルに直接貼り付けできます。|Paste cells directly from Excel.|可直接在单元格粘贴Excel数据。|Có thể dán trực tiếp từ Excel vào ô.
+プレビュー|Preview|预览|Xem trước
+拡大|Expand|放大|Phóng to
+タイトル|Chart title|图表标题|Tiêu đề biểu đồ
+データはこのブラウザ内だけに保存されます。|Data stays in this browser only.|数据仅保存在此浏览器中。|Dữ liệu chỉ được lưu trong trình duyệt này.
+このツールの表を空にします。元に戻すこともできます。|Clear this table? You can undo this.|清空本工具的数据？此操作可撤销。|Xóa bảng này? Có thể hoàn tác.
+この表をサンプルに置き換えます。|Replace this table with sample data?|用示例数据替换当前表格？|Thay bảng bằng dữ liệu mẫu?
+項目を残してすべての件数を0にします。|Keep items and reset all counts to zero?|保留项目并将所有次数清零？|Giữ tên mục và đặt mọi số đếm về 0?
+現在のパレート図の表を、この集計で置き換えます。|Replace the Pareto data with these counts?|用此次记录替换排列图数据？|Thay dữ liệu Pareto bằng các số đếm này?
+適用|Apply|应用|Áp dụng
+「新規」で開始。表に直接入力、Excelから貼り付け、またはCSVを取り込めます。Enterで下へ、Tabで次のセルへ移動します。|Start with New. Type in the table, paste from Excel or import a CSV. Enter moves down and Tab advances to the next cell.|点击新建后直接输入、从Excel粘贴或导入CSV。回车向下，Tab移至下一格。|Chọn Tạo mới. Nhập vào bảng, dán từ Excel hoặc nhập CSV. Enter xuống dòng, Tab sang ô tiếp.
+画像は白背景のPNGです。作業を残すときや他の端末に渡すときは入力CSVも保存してください。|Images are PNGs on white. Save the input CSV for backups or transfer to another device.|图片为白底PNG。备份或移至其他设备时请导出输入数据CSV。|Ảnh PNG có nền trắng. Xuất CSV đầu vào để sao lưu hoặc chuyển máy.
+減らす|Subtract one|减一|Giảm một
+増やす|Add one|加一|Tăng một
+行を削除|Delete row|删除行|Xóa dòng
+項目名を入力してください。|Enter an item name.|请输入项目名。|Hãy nhập tên mục.
+上限は10,000行です。|Maximum 10,000 rows.|最多10,000行。|Tối đa 10.000 dòng.
+80%の目安線|80% reference line|80%参考线|Đường tham chiếu 80%
+回帰直線|Trend line|回归直线|Đường hồi quy
+階級数|Bins|组数|Số khoảng
+自動|Auto|自动|Tự động
+個別値管理図|Individuals chart|单值控制图|Kiểm soát cá thể
+折れ線グラフ|Line chart|折线图|Biểu đồ đường
+棒グラフ|Bar chart|柱状图|Biểu đồ cột
+入力エラーの行を除いて表示中です。|Invalid rows excluded from preview.|预览已排除错误行。|Đã bỏ qua dòng lỗi khi xem trước.
+引用符が閉じていません。|Unclosed CSV quote.|引号未闭合。|Thiếu dấu nháy kép.
+列数が多すぎます。|Too many columns.|列数过多。|Quá nhiều cột.
+Excelの表やCSVを貼り付けてください。|Paste Excel cells or CSV here.|在此粘贴Excel表格或CSV。|Dán bảng Excel hoặc CSV vào đây.
+次へ|Next|下一步|Tiếp theo
+10 MB以下のファイルを選択してください。|Select a file up to 10 MB.|请选择不超过10 MB的文件。|Chọn tệp tối đa 10 MB.
+読み込めませんでした。|Could not read the file.|无法读取文件。|Không đọc được tệp.
+データがありません。|No data.|没有数据。|Không có dữ liệu.
+割り当てなし|Unmapped|不分配|Không gán
+取込プレビュー|Preview import|导入预览|Xem trước dữ liệu
+行|rows|行|dòng
+先頭行を列名にする|Use first row as headers|首行为列名|Dùng dòng đầu làm tiêu đề cột
+現在の表に追加（オフなら置換）|Append to table (off replaces it)|追加到当前表（取消则替换）|Nối vào bảng (bỏ chọn để thay thế)
+取り込む|Import|导入|Nhập
+{0}行を取り込みました。|Imported {0} rows.|已导入{0}行。|Đã nhập {0} dòng.
+Excel用 UTF-8（BOM付き）|UTF-8 with BOM for Excel|Excel用 UTF-8（带BOM）|UTF-8 có BOM cho Excel
+入力データ|Input data|输入数据|Dữ liệu đầu vào
+集計結果|Results|统计结果|Kết quả
+空のテンプレート|Blank template|空白模板|Mẫu trống
+画像を保存できませんでした。|Could not save the image.|无法保存图片。|Không lưu được ảnh.
+`)
+
+const toolHelp=[
+['Duplicate items are combined and sorted from largest to smallest. Other goes last. The curve shows the cumulative share. The 80% line is a guide.','合并同名项目并按次数降序排列，其他项在最后。折线为累计占比，80%为参考线。','Gộp các mục trùng tên, xếp giảm dần và đặt mục Khác cuối cùng. Đường biểu diễn tỷ lệ tích lũy, mốc 80% để tham khảo.'],
+['Start a new list. Use + and − to tally and correct counts. Reset counts keeps your item names.','新建列表，用＋和−记录或修正次数。清零后保留项目名称。','Tạo bảng mới, dùng + và − để đếm hoặc sửa. Đặt lại số đếm vẫn giữ tên mục.'],
+['Enter one column of values. Select automatic or manual bins. Bins include their lower edge. Only the final bin includes its upper edge. SD is the sample standard deviation.','输入一列测量值。组数可自动或手动设定。各组含下界，仅最后一组含上界。使用样本标准差。','Nhập một cột số đo. Chọn số khoảng tự động hoặc thủ công. Các khoảng gồm cận dưới, chỉ khoảng cuối gồm cận trên. Dùng độ lệch chuẩn mẫu.'],
+['Use the title for the problem. Enter one cause per row. Repeated categories such as people, equipment, materials or methods share one branch.','标题填写问题，每行一个原因。人、机、料、法等相同分类会合并到同一分支。','Nhập vấn đề ở tiêu đề. Mỗi dòng ghi một nguyên nhân. Các mục cùng nhóm như người, máy, vật liệu, phương pháp nằm chung một nhánh.'],
+['Enter paired X and Y values. The chart uses Pearson correlation and a least-squares fit. Correlation does not prove causation.','每行输入一对X和Y。图中采用皮尔逊相关系数和最小二乘回归。相关不代表因果。','Nhập cặp X và Y trên cùng một dòng. Dùng tương quan Pearson và hồi quy bình phương nhỏ nhất. Tương quan không chứng minh quan hệ nhân quả.'],
+['Enter one measurement at a time in order. Limits are the mean ± 3 × mean absolute difference of successive values / 1.128. Only points outside these limits are flagged. These limits are not product specifications.','按测量顺序每次输入一个数据。控制限为均值 ± 3 × 相邻两点绝对差的平均值 ÷ 1.128。仅标记超限点。控制限不同于规格限。','Nhập từng số đo theo thứ tự. Giới hạn bằng trung bình ± 3 × trung bình trị tuyệt đối của chênh lệch liên tiếp / 1,128. Chỉ đánh dấu điểm ngoài giới hạn. Đây không phải giới hạn kỹ thuật.'],
+['Compare the mean, sum or number of rows by group. Samples mode also accepts rows with a group name only.','按组统计平均值、总和或样本数。选择样本数时可以只填组别。','So sánh trung bình, tổng hoặc số mẫu theo nhóm. Chế độ số mẫu cho phép chỉ nhập tên nhóm.']
+]
+
+terms(`
+項目名・棒・件数をタップして編集|Tap a label, bar or count to edit|点击项目名称、柱子或次数即可编辑|Chạm vào tên, cột hoặc số đếm để sửa
+図の項目や点をタップして編集|Tap an item or point to edit|点击图中的项目或数据点即可编辑|Chạm vào mục hoặc điểm trên biểu đồ để sửa
+グラフから編集|Edit chart data|编辑图表数据|Sửa dữ liệu biểu đồ
+元の行を選択|Choose a source row|选择原始行|Chọn dòng gốc
+{0}行目|Row {0}|第{0}行|Dòng {0}
+`)
+
+;
+const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)],esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;')
+const range=n=>Array.from({length:n},(_,i)=>i),sum=a=>a.reduce((s,v)=>s+v,0),mean=a=>sum(a)/a.length,fmt=(v,p=3)=>Number.isFinite(v)?v.toLocaleString(locales[lang],{maximumFractionDigits:p}):'—',pct=n=>n.toFixed(1)+'%',round=n=>+n.toPrecision(12)
+const defects=[['キズ',42],['汚れ',28],['寸法不良',19],['打痕',13],['変形',8],['異物混入',6],['その他',4]]
+const tools={
+ pareto:{name:'パレート図',icon:'ChartColumnDecreasing',sub:'優先順位を決める',desc:'不良の多い項目から、改善の優先順位を見つけます。',cols:['不良項目','件数'],types:'tc',title:'不良項目別の発生件数',rows:defects,tip:'同じ名前の項目を合算し、多い順に並べます。「その他」は最後です。折れ線は累積比率で、80%の線は優先項目を検討するときの目安です。'},
+ check:{name:'チェックシート',icon:'ClipboardCheck',sub:'現場で数える',desc:'項目ごとに＋を押すだけで、発生件数を記録できます。',cols:['チェック項目','件数'],types:'tc',title:'外観検査のチェックシート',rows:defects.slice(0,6),tip:'「新規」で項目を用意してから、＋で加算、−で修正します。「件数をリセット」で項目を残したまま次の記録に移れます。'},
+ hist:{name:'ヒストグラム',icon:'ChartColumn',sub:'ばらつきを見る',desc:'測定値の分布と、ばらつきの大きさを確認します。',cols:['測定値'],types:'n',title:'外径のばらつき（mm）',rows:[10.1,10.2,9.9,10,9.8,10.1,9.7,9.9,10,10.3,10.2,10,10.1,9.9,9.8,9.9,10,10,10.1,10.2,10.1,9.9,9.8,9.9,10.1,10,10,10.4,10.1,10,9.9,9.7,10,10.1,9.8,10.2].map(n=>[n]),tip:'測定値を1列に入力します。階級数は自動または任意で指定可能です。各階級は下端を含み、最終階級のみ上端も含みます。標準偏差は標本標準偏差です。'},
+ fish:{name:'特性要因図',icon:'GitFork',sub:'原因を整理する',desc:'問題を魚の頭に、原因の候補を骨に整理します。',cols:['大分類','要因'],types:'tt',title:'表面にキズが発生する',rows:[['人','作業手順の違い'],['人','教育不足'],['設備','治具の摩耗'],['設備','ガイドのずれ'],['材料','表面の硬度差'],['材料','異物の付着'],['方法','重ね置き'],['方法','搬送方法'],['環境','作業台の汚れ'],['測定','確認の見落とし']],tip:'タイトルには解決したい問題を入力します。大分類は「人・設備・材料・方法」などを使い、1行に要因を1つ書きます。同じ大分類は一つの枝にまとまります。'},
+ scatter:{name:'散布図',icon:'ChartScatter',sub:'2つの関係を見る',desc:'2種類の測定値を組にして、関係の強さを可視化します。',cols:['温度（℃）','強度（N）'],types:'nn',title:'温度と強度の関係',rows:[[18,36],[19,38],[20,37],[20,42],[21,39],[22,44],[23,41],[24,45],[25,44],[26,49],[27,51],[28,48],[29,52],[30,55],[31,51],[32,56]],tip:'同じ対象のX値とY値を横に並べます。ピアソンの相関係数 r と最小二乗直線を表示します。相関だけでは因果関係は判断できません。'},
+ control:{name:'管理図・グラフ',icon:'ChartLine',sub:'変化を監視する',desc:'時系列の変化を追い、いつもと違う動きを見つけます。',cols:['時点','測定値'],types:'ln',title:'加工寸法の推移（mm）',rows:[20.03,19.98,20.02,19.96,19.97,20,20.03,20.01,20.04,19.99,20.03,19.98,20.01,20.23,20,20.02,19.99,20.01,20,20.03].map((v,i)=>[i+1,v]),tip:'測定順に1点ずつ入力します。個別値管理図では連続する2点の差の絶対値の平均を使い、全データの平均 ± 3 × 平均移動範囲 ÷ 1.128 を管理限界とします。規格値とは異なります。判定は管理限界を超えた点のみです。'},
+ strata:{name:'層別',icon:'Layers3',sub:'グループを比べる',desc:'ラインや作業班などのグループごとに数値を比較します。',cols:['グループ','数値'],types:'tn',title:'ライン別の作業時間（秒）',rows:[['Aライン',40],['Bライン',51],['Cライン',44],['Dライン',56],['Aライン',41],['Bライン',47],['Cライン',43],['Dライン',54]],tip:'同じグループの数値を平均・合計・データ数で集計します。データ数を選ぶとグループ名だけの記録も集計できます。'}
+}
+const keys=Object.keys(tools),MAX=10000,PAGE=50,storageKey='qc-flow-2026-v1'
+function fresh(k,sample=true){
+ const tr=t,tool=tools[k]
+ return {sample,title:sample?tr(tool.title):'',cols:(sample||k!=='scatter'?tool.cols:['X値','Y値']).map(x=>tr(x)),rows:sample?tool.rows.map(r=>r.map(x=>typeof x==='number'?String(x):k==='strata'?tr('{0}ライン',x[0]):tr(x))):[range(tool.cols.length).map(()=> '')],bins:0,kind:'individual',group:'mean',trend:true,threshold:true,equal:true}
+}
+function initialState(){return {key:'pareto',sheets:Object.fromEntries(keys.map(k=>[k,fresh(k)])),dark:false,moving:!matchMedia('(prefers-reduced-motion: reduce)').matches}}
+let state=initialState()
+try{const s=JSON.parse(localStorage.getItem(storageKey));if(s&&keys.includes(s.key)&&keys.every(k=>s.sheets?.[k]?.rows?.length))state=s}catch{}
+let K=state.key,T=tools[K],S=state.sheets[K],offset=0
+const number=v=>{
+ let s=String(v??'').normalize('NFKC').trim().replaceAll('−','-')
+ if(/^[+-]?\d{1,3}(,\d{3})+(\.\d+)?$/.test(s))s=s.replaceAll(',','')
+ return /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/.test(s)&&Number.isFinite(+s)&&Math.abs(+s)<=1e12?+s:NaN
+}
+function validate(sheet=S){
+ let data=[],errors=[],indices=[]
+ sheet.rows.forEach((row,i)=>{
+ if(!row.some(x=>String(x).trim()))return
+ let r=row.map((x,c)=>{
+ let v=String(x).trim(),type=T.types[c],issue=''
+ if(K==='strata'&&sheet.group==='count'&&c===1&&!v)return null
+ if(type==='l')return v||String(i+1)
+ if(type==='t'){if(!v)issue='未入力です'}
+ else{
+ if(type==='c'&&!v&&K==='check')return 0
+ v=number(v)
+ if(!Number.isFinite(v))issue='数値を入力してください（絶対値は1兆まで）'
+ else if(type==='c'&&(!Number.isSafeInteger(v)||v<0))issue='0以上の整数を入力してください'
+ }
+ if(issue)errors.push({i,c,msg:t('{0}行目「{1}」{2}',i+1,sheet.cols[c],t(issue))})
+ return v
+ })
+ if(errors.at(-1)?.i!==i){data.push(r);indices.push(i)}
+ })
+ return {data,errors,indices}
+}
+function group(rows){
+ let m=new Map()
+ for(let [k,v] of rows){if(!m.has(k))m.set(k,[]);m.get(k).push(v)}
+ return [...m]
+}
+function compute(d){
+ const n=d.length,col=S.cols
+ if(!n)return {empty:'データを入力すると、ここに図が表示されます。'}
+ if(K==='pareto'||K==='check'){
+ let a=K==='check'?d:group(d).map(([k,v])=>[k,sum(v)]).sort((a,b)=>Number(dictionary.get('その他').includes(a[0]))-Number(dictionary.get('その他').includes(b[0]))||b[1]-a[1])
+ let total=sum(a.map(r=>r[1])),acc=0
+ if(!Number.isSafeInteger(total))return {empty:'合計件数が大きすぎます。'}
+ let items=a.map(([name,val])=>{acc+=val;return {name,val,share:total?val/total*100:0,rate:total?acc/total*100:0}})
+ let m=items.reduce((a,b)=>a.val>=b.val?a:b),cut=items.findIndex(x=>x.rate>=80-1e-9)+1
+ const pareto=K==='pareto'
+ return {items,total,stats:[['合計件数',t('{0} 件',fmt(total))],['項目数',t('{0} 項目',items.length)],[pareto?'上位2項目の割合':'最多件数',pareto?total?pct(items[Math.min(1,items.length-1)].rate):'—':t('{0} 件',fmt(m.val))]],
+ insight:!total?t('件数を入力して集計を始めましょう。'):pareto?t('「{0}」が全体の{1}です。上位{2}項目で{3}を占めます。',m.name,pct(m.share),cut,pct(items[cut-1].rate)):t('最多は「{0}」の{1}件です。',m.name,fmt(m.val)),result:[[...col,'構成比 (%)',...(pareto?['累積比率 (%)']:[])],...items.map(o=>[o.name,o.val,round(o.share),...(pareto?[round(o.rate)]:[])])]}
+ }
+ if(K==='fish'){
+ const branches=group(d)
+ return {branches,stats:[['大分類',t('{0} 分類',branches.length)],['要因候補',t('{0} 件',n)]],insight:'枝ごとに現場で確認し、事実と仮説を切り分けましょう。',result:[col,...d]}
+ }
+ if(K==='strata'){
+ let label={mean:'平均',sum:'合計',count:'データ数'}[S.group],items=group(d).map(([name,v])=>({name,val:S.group==='mean'?mean(v):S.group==='sum'?sum(v):v.length,n:v.length}))
+ let best=items.reduce((x,y)=>x.val>=y.val?x:y)
+ return {items,stats:[['グループ数',items.length],['データ数',fmt(n)],[t('最大の{0}',t(label)),fmt(best.val)]],insight:t('{0}が最大のグループは「{1}」です。',t(label),best.name),result:[[col[0],label,...(S.group==='count'?[]:['データ数'])],...items.map(o=>[o.name,o.val,...(S.group==='count'?[]:[o.n])])]}
+ }
+ let a=d.map(r=>r[0]),b=d.map(r=>r[1])
+ if(K==='hist'){
+ let lo=Math.min(...a),hi=Math.max(...a),avg=mean(a),sd=n>1?Math.sqrt(sum(a.map(x=>(x-avg)**2))/(n-1)):NaN
+ const bins=hi===lo?1:S.bins||Math.ceil(Math.log2(n)+1),width=(hi-lo)/bins
+ const items=range(bins).map(i=>({min:lo+i*width,max:i===bins-1?hi:lo+(i+1)*width,val:0,rows:[]}))
+ a.forEach((x,i)=>{let idx=width?Math.min(bins-1,Math.floor(round((x-lo)/width))):0;items[idx].val++;items[idx].rows.push(i)})
+ return {items,stats:[['データ数',fmt(n)],['平均値',fmt(avg,5)],['標準偏差',fmt(sd,5)]],insight:t('最小値 {0}、最大値 {1}。{2}階級で集計しました。',fmt(lo,6),fmt(hi,6),bins),result:[['下端','上端','度数'],...items.map(o=>[round(o.min),round(o.max),o.val])]}
+ }
+ if(K==='scatter'){
+ let x=mean(a),y=mean(b),xx=sum(a.map(v=>(v-x)**2)),yy=sum(b.map(v=>(v-y)**2)),xy=sum(d.map(([i,j])=>(i-x)*(j-y)))
+ let slope=Math.min(...a)!==Math.max(...a)&&xx?xy/xx:NaN,r=Number.isFinite(slope)&&Math.min(...b)!==Math.max(...b)&&yy?Math.max(-1,Math.min(1,xy/Math.sqrt(xx*yy))):NaN
+ let eq=Number.isFinite(slope)?'y = '+fmt(slope,5)+'x '+(y-slope*x>=0?'+ ':'− ')+fmt(Math.abs(y-slope*x),5):''
+ return {d,x,y,slope,stats:[['データ数',n],['相関係数 r',fmt(r,4)],['決定係数 R²',fmt(r*r,4)]],insight:Number.isFinite(r)?t('回帰式 {0}。相関だけでは因果関係は判断できません。',eq):'各軸に異なる値が2つ以上あると、相関を計算できます。',result:[['データ数','相関係数','傾き','切片'],[n,...[r,slope,y-slope*x].map(v=>Number.isFinite(v)?v:'')]]}
+ }
+ let avg=b.every(x=>x===b[0])?b[0]:mean(b),mr=n>1?mean(b.slice(1).map((v,i)=>Math.abs(v-b[i]))):NaN,u=avg+3*mr/1.128,l=avg-3*mr/1.128
+ const individual=S.kind==='individual',out=b.filter(v=>v>u||v<l).length
+ return {d,avg,u,l,individual,stats:individual?[['上方管理限界 UCL',fmt(u,5)],['中心線 CL',fmt(avg,5)],['下方管理限界 LCL',fmt(l,5)]]:[['平均',fmt(avg)],['最大値',fmt(Math.max(...b))],['最小値',fmt(Math.min(...b))]],
+ insight:!individual?t('入力順に{0}点を表示しています。',n):n<2?'管理限界の計算には連続する2点以上が必要です。':mr===0?'変動がないため管理限界と中心線が一致しています。':t('{0}点中、管理限界を超えた点は{1}点です。管理限界は規格値とは異なります。',n,out),
+ result:individual?[[...col,'UCL','CL','LCL','限界超過'],...d.map(([t,v])=>[t,v,n>1?u:'',avg,n>1?l:'',n>1?(v>u||v<l?'超過':''):'未計算'])]:[col,...d]}
+}
+
+function analyze(d){
+ const a=compute(d)
+ if(a.empty)return {empty:t(a.empty)}
+ a.stats=a.stats.map(([k,v])=>[t(k),v])
+ a.insight=t(a.insight)
+ let skip=['pareto','check','fish','control'].includes(K)?2:K==='strata'?1:0
+ a.result[0]=a.result[0].map((x,i)=>i<skip?x:t(x))
+ if(K==='control'&&a.individual)a.result.slice(1).forEach(r=>r[5]=t(r[5]))
+ return a
+}
+;
+function graph(a,print=false){
+ const dark=state.dark&&!print
+ const [ink,mute,line,accent,second,back,base]=dark?['#eef3ff','#afbfdb','#35415f','#69e4d6','#ffc073','#18243c','#303c57']:['#132f41','#526b7b','#dce7e9','#008e85','#e47c27','#ffffff','#e8f5f3']
+ const blue=dark?'#91aaff':'#4777cc',alert=dark?'#ff9aab':'#c53a54'
+ let W=800,H=432,body=''
+ const add=str=>{body+=str},short=(s,n=19)=>Array.from(String(s)).length>n?Array.from(String(s)).slice(0,n-1).join('')+'…':String(s)
+ const text=(x,y,s,size=16,color=mute,anchor='middle',weight=500)=>add(`<text x="${x}" y="${y}" dominant-baseline="central" text-anchor="${anchor}" font-size="${size}" font-weight="${weight}" fill="${color}">${esc(s)}</text>`)
+ const rect=(x,y,w,h,c,r=0)=>add(`<rect x="${x}" y="${y}" width="${Math.max(0,w)}" height="${Math.max(0,h)}" rx="${r}" fill="${c}"/>`)
+ const ln=(x,y,xx,yy,c=line,width=1,dash='')=>add(`<path d="M${x} ${y}L${xx} ${yy}" stroke="${c}" stroke-width="${width}" stroke-dasharray="${dash||'none'}"/>`)
+ const dot=(x,y,c,r=6)=>add(`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}" stroke="${back}" stroke-width="${r<4?.7:2.4}"/>`)
+ const tip=(s,index,part='item')=>{
+   const attr=print||index==null?'':` data-mark="${index}" data-part="${part}" tabindex="0" role="button" aria-label="${esc(s+' · '+t('グラフから編集'))}"`
+   add('<g'+attr+'><title>'+esc(s)+'</title>')
+ },end=()=>add('</g>')
+ const hit=(x,y,w,h)=>{if(!print)rect(x,y,w,h,'transparent')}
+ const path=(pts,c)=>add(`<polyline fill="none" stroke="${c}" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.2" points="${pts.map(p=>p.join(',')).join(' ')}"/>`)
+ const safe=(n,k=3)=>Math.abs(n)>=1e6||Math.abs(n)>0&&Math.abs(n)<1e-4?n.toExponential(2):fmt(n,k)
+ const ceilMax=x=>{if(!x)return 5;const q=10**Math.floor(Math.log10(x/5));return Math.ceil(x/5/q)*q*5}
+ const top=53,bot=367,left=75
+ let right=762
+ function grid(lo,hi,dual=false){
+ for(let i=0;i<=5;i++){
+ let y=bot-(bot-top)*i/5
+ ln(left,y,right,y,line,i===0?1.6:1,i?'5 5':'')
+ text(left-13,y,safe(round(lo+(hi-lo)*i/5),6),15,mute,'end')
+ if(dual)text(right+14,y,i*20+'%',15,mute,'start')
+ }
+ return v=>bot-(bot-top)*(v-lo)/(hi-lo)
+ }
+ function legend(name,c,x=left){
+ rect(x,11,14,14,c,3);text(x+23,18,short(name,24),16,ink,'start',600)
+ }
+ const items=a.items||[],n=items.length
+ if((K==='pareto'&&n>183)||(['strata','check'].includes(K)&&n>310)||(K==='fish'&&(a.branches.length>114||a.branches.some(r=>r[1].length>215))))return {error:t('項目が多すぎます。分類をまとめてください。')}
+ if(K==='pareto'){
+ W=Math.max(800,145+n*81);right=W-70
+ legend(S.cols[1],accent);ln(left+220,18,left+254,18,second,3);dot(left+237,18,second);text(left+263,18,t('累積比率'),16,ink,'start',600)
+ // 左軸の合計と右軸の100%を揃え、累積値は各棒の右端に置く。
+ const y=grid(0,a.total||5,true),step=(right-left)/n,pts=[[left,bot]]
+ items.forEach((item,i)=>{
+ const x0=left+step*i,x1=i===n-1?right:left+step*(i+1),x=(x0+x1)/2,v=y(item.val)
+ tip(item.name+' · '+fmt(item.val)+' / '+pct(item.rate),i)
+ hit(x0,v-32,step,H-v+32)
+ add(`<rect shape-rendering="crispEdges" x="${x0}" y="${v}" width="${x1-x0}" height="${bot-v}" fill="url(#${i===0?'solid':'light'})"/>`)
+ if(i&&item.val)ln(x0,v,x0,bot,accent,.8)
+ const lineY=bot-(bot-top)*item.rate/100
+ const centerY=(pts.at(-1)[1]+lineY)/2
+ let labelY=v-17
+ if(Math.abs(labelY-centerY)<17)labelY=Math.min(v,centerY)-20
+ if(S.threshold&&Math.abs(labelY-(bot-(bot-top)*.8))<12)labelY-=18
+ text(x,labelY,fmt(item.val),17,ink,'middle',650)
+ wrap(item.name,x,392,Math.min(18,Math.floor((step-4)/(/[a-zA-Z]/.test(item.name)?8.8:15))),2,15)
+ end();pts.push([x1,lineY])
+ })
+ add('<g pointer-events="none">')
+ if(S.threshold&&a.total){
+ let y80=bot-(bot-top)*.8
+ ln(left,y80,right,y80,second,1.6,'6 5')
+ }
+ if(a.total){path(pts,second);dot(left,bot,second,5)}
+ end()
+ if(a.total)items.forEach((o,i)=>{let [x,y]=pts[i+1];tip(o.name+'　'+pct(o.rate),i,'rate');hit(x-13,y-13,26,26);dot(x,y,second,6.2);end()})
+ }else if(K==='check'||K==='strata'){
+ H=Math.max(380,60+n*48);let step=(H-55)/n
+ let min=Math.min(0,...items.map(o=>o.val)),max=Math.max(0,...items.map(o=>o.val))
+ let x=v=>215+(v-min)/(max-min||1)*445
+ ln(x(0),42,x(0),H-10,mute)
+ text(16,17,short(S.cols[0]),16,mute,'start',650)
+ text(772,17,K==='check'?t('件数'):t({mean:'平均',sum:'合計',count:'データ数'}[S.group]),16,mute,'end',650)
+ items.forEach((o,i)=>{
+ let cy=43+step*(i+.5)
+ tip(o.name+' · '+fmt(o.val),i)
+ hit(0,cy-step/2,W,step)
+ text(16,cy,short(o.name,11),17,ink,'start',600)
+ rect(215,cy-12,445,24,base,6)
+ rect(Math.min(x(0),x(o.val)),cy-12,Math.abs(x(o.val)-x(0)),24,o.val<0?second:'url(#solid)',5)
+ text(772,cy,safe(o.val),18,ink,'end',650);end()
+ })
+ }else if(K==='hist'){
+ W=Math.max(800,130+n*46);right=W-45
+ legend(t('度数'),accent)
+ let step=(right-left)/n,y=grid(0,ceilMax(Math.max(...items.map(o=>o.val))))
+ items.forEach((o,i)=>{
+ let x=left+step*i,cy=y(o.val)
+ tip(fmt(o.min,9)+' – '+fmt(o.max,9)+' · '+o.val,o.val?i:null)
+ if(o.val)hit(x,cy-32,step,bot-cy+68)
+ rect(x,cy,step-1,bot-cy,'url(#solid)')
+ if(o.val)text(x+step/2,cy-14,o.val,16,ink)
+ if(i===0||(i%Math.max(1,Math.ceil(90/step))===0&&right-x>78))text(x,387,safe(o.min,6),14)
+ end()
+ })
+ if(items[0].min!==items[n-1].max)text(right,387,safe(items[n-1].max,6),14)
+ text(W/2,417,short(S.cols[0],55),16,ink)
+ }else if(K==='fish'){
+ const pairs=Math.ceil(a.branches.length/2)
+ const linesFor=s=>Math.ceil([...String(s)].length/12)
+ let depth=Math.max(...a.branches.map(([k,list])=>list.reduce((h,s)=>h+linesFor(s)+.48,0)+linesFor(k)))
+ W=Math.max(800,pairs*255+205);H=Math.max(442,depth*44+162)
+ let mid=H/2,endX=W-194
+ ln(12,mid,endX,mid,accent,4)
+ add(`<path d="M${endX} ${mid-9} l14 9 -14 9Z" fill="${accent}"/>`)
+ let title=S.title||t('問題'),h=Math.max(82,Math.ceil([...title].length/9)*23+35)
+ tip(title,0,'problem')
+ rect(endX+12,mid-h/2,181,h,base,16)
+ wrap(title,endX+102,mid-(Math.ceil([...title].length/9)-1)*11,9,8,17,ink,22)
+ end()
+ a.branches.forEach(([name,list],i)=>{
+ let sign=i%2===0?-1:1,x=225+Math.floor(i/2)*255
+ let y=mid+sign*(mid-69)
+ ln(x,mid,x-96,y,accent,3)
+ tip(name,i,'category')
+ rect(x-212,y-22,218,44,base,11)
+ wrap(name,x-103,y-(name.length>12?9:0),12,2,16,accent,18)
+ end()
+ let start=35
+ for(let [j,s] of list.entries()){
+ let h=linesFor(s)*20,pos=start+h/2,yy=y-sign*pos,xx=x-96+96*pos/(mid-69)
+ ln(xx-178,yy+h/2+1,xx-sign*(h/2+1)*96/(mid-69),yy+h/2+1,mute,1.2)
+ tip(s,i,'cause'+j);hit(xx-178,yy-h/2-3,178,h+6);wrap(s,xx-89,yy-(linesFor(s)-1)*10,12,linesFor(s),14,ink,20);end();start+=h+11
+ }
+ })
+ }else{
+ const scat=K==='scatter',d=a.d,m=d.length,v=d.map(r=>r[1]),u=d.map(r=>r[0])
+ let limits=a.individual&&m>1?[a.u,a.l]:[]
+ let lo=Math.min(...v,...limits),hi=Math.max(...v,...limits)
+ if(S.kind==='bar'&&!scat){lo=Math.min(0,lo);hi=Math.max(0,hi)}
+ const pad=(hi-lo||Math.abs(hi)||1)*.11
+ let y=grid(lo-pad,hi+pad)
+ legend(S.cols[1],accent)
+ if(scat){
+ let min=Math.min(...u),max=Math.max(...u),p=(max-min||Math.abs(max)||1)*.07
+ let x=z=>left+(z-min+p)/(max-min+p*2)*(right-left)
+ range(7).forEach(i=>{let z=min-p+(max-min+2*p)*i/6;text(x(z),388,safe(round(z),5),14);ln(x(z),top,x(z),bot,line,1,'4 6')})
+ text(W/2,418,short(S.cols[0],50),16,ink)
+ if(S.trend&&Number.isFinite(a.slope)){
+ add('<clipPath id="area"><rect x="75" y="53" width="687" height="314"/></clipPath><g clip-path="url(#area)">')
+ ln(x(min),y(a.y+(min-a.x)*a.slope),x(max),y(a.y+(max-a.x)*a.slope),second,3);end()
+ }
+ d.forEach(([i,j],k)=>{tip(i+' / '+j,k);if(m<=100)hit(x(i)-10,y(j)-10,20,20);dot(x(i),y(j),accent,m>300?3:6);end()})
+ }else{
+ let x=i=>left+(i+.5)*(right-left)/m
+ if(a.individual){
+ for(let [label,val] of [['UCL',a.u],['CL',a.avg],['LCL',a.l]]){
+ if(!Number.isFinite(val)||label!=='CL'&&a.l===a.u)continue
+ const c=label==='CL'?blue:alert
+ ln(left,y(val),right,y(val),c,1.6,'7 4');text(right+4,y(val),label,12,c,'start',700)
+ }}
+ if(S.kind==='line'||a.individual)path(d.map(([k,v],i)=>[x(i),y(v)]),accent)
+ d.forEach(([k,v],i)=>{
+ tip(k+' · '+v,i)
+ hit(x(i)-(right-left)/m/2,top,(right-left)/m,bot-top+38)
+ if(S.kind==='bar')rect(x(i)-220/m,Math.min(y(0),y(v)),440/m,Math.abs(y(0)-y(v)),accent)
+ else if(m<250||v>a.u||v<a.l)dot(x(i),y(v),a.individual&&(v>a.u||v<a.l)?alert:accent,m>40?3.5:5.5)
+ if(i%Math.ceil(m/9)===0)text(x(i),389,short(k,5),14)
+ end()
+ })
+ text(W/2,417,short(S.cols[0],45),16,ink)
+ }
+ }
+ function wrap(str,x,y,n,max,size,c=ink,h=19){
+ let a=Array.from(str)
+ for(let k=0;k<Math.min(max,Math.ceil(a.length/n));k++)text(x,y+h*k,a.slice(k*n,(k+1)*n).join('')+(k===max-1&&a.length>n*max?'…':''),size,c,'middle',550)
+ }
+ if(W>15000||H>15000||W*H>18000000)return {error:t('項目が多すぎます。分類をまとめてください。')}
+ const defs=`<defs><linearGradient id="solid" x2="0" y2="1"><stop stop-color="${dark?'#66eadb':'#13b7a1'}"/><stop offset="1" stop-color="${dark?'#2492ab':'#007c78'}"/></linearGradient><linearGradient id="light" x2="0" y2="1"><stop stop-color="${dark?'#72abff':'#68d6c9'}"/><stop offset="1" stop-color="${dark?'#436dd1':'#1faaa6'}"/></linearGradient></defs>`
+ return {W,H,content:defs+body}
+}
+const svg=(w,h,content)=>`<svg xmlns="http://www.w3.org/2000/svg" role="img" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" font-family="Segoe UI, Yu Gothic UI, Meiryo, sans-serif">${content}</svg>`
+
+;
+const ico=k=>icons[k]||'',btn=(fn,txt='',ic='',cls='',tip='')=>`<button type="button" onclick="${fn}" class="${cls}" ${tip?'title="'+esc(t(tip))+'" aria-label="'+esc(t(tip))+'"':''}>${ico(ic)}${esc(t(txt))}</button>`
+const main=$('main'),dlg=$('dialog')
+let past=[],future=[],timer,saveTimer,analysis,validation,chart,editGroup='',working=false
+const notice=msg=>{clearTimeout(timer);$('#toast').textContent=msg;timer=setTimeout(()=>$('#toast').textContent='',3400)}
+const opts=(list,val)=>list.map(([v,k])=>`<option value="${esc(v)}" ${String(val)===String(v)?'selected':''}>${esc(t(k))}</option>`).join('')
+function modal(title,body,cls=''){
+ dlg.className=cls;dlg.innerHTML=`<div class="row"><h2>${esc(title)}</h2>${btn('dlg.close()','','X','icon','閉じる')}</div>${body}`
+ if(!dlg.open)dlg.showModal()
+}
+const actions=(fn,label)=>`<div class="actions">${btn('dlg.close()','キャンセル')}${btn(fn,label,'Check','primary')}</div>`
+function confirmDo(title,info,fn){
+ modal(title,'<p>'+esc(info)+'</p>'+actions('commitAction()','続ける'))
+ window.commitAction=()=>{dlg.close();fn()}
+}
+function snapshot(){return JSON.stringify(S)}
+function before(group=''){
+ if(!group||editGroup!==group){
+ past.push(snapshot());if(past.length>25)past.shift();future=[]
+ }
+ editGroup=group
+}
+function save(){
+ clearTimeout(saveTimer)
+ try{localStorage.setItem(storageKey,JSON.stringify(state));localStorage.setItem('qcf-language',String(lang));working=true}catch{working=false}
+ if($('#saved'))$('#saved').innerHTML=ico(working?'CheckCheck':'CircleAlert')+t(working?'この端末に保存済み':'未保存・CSVを出力してください')
+}
+function changed(user=true){
+ if(user)S.sample=false
+ if($('#sample'))$('#sample').hidden=!S.sample
+ clearTimeout(saveTimer);saveTimer=setTimeout(save,250)
+ if($('#saved'))$('#saved').textContent=t('保存中')
+ if($('#undo')){$('#undo').disabled=!past.length;$('#redo').disabled=!future.length}
+}
+function replace(sheet){before();state.sheets[K]=S=sheet;offset=0;render();save()}
+function historyMove(rev=false){
+ let src=rev?future:past;if(!src.length)return
+ ;(rev?past:future).push(snapshot());S=state.sheets[K]=JSON.parse(src.pop());editGroup='';render();save()
+}
+function go(k){
+ if(k!==K){K=state.key=k;T=tools[k];S=state.sheets[k];offset=0;past=[];future=[];editGroup=''}
+ dlg.close();render();save();window.scrollTo(0,0)
+}
+function language(i){
+ const old=Object.fromEntries(keys.map(k=>[k,[fresh(k,false).cols,fresh(k).cols]]))
+ lang=Number(i)
+ for(let k of keys){
+ const m=state.sheets[k]
+ if(m.sample){const demo=fresh(k);Object.assign(m,{title:demo.title,rows:demo.rows,cols:demo.cols})}
+ else if(m.autoCols!==false){let cols=fresh(k,false).cols;m.cols=m.cols.map((c,j)=>old[k].some(x=>x[j]===c)?cols[j]:c)}
+ }
+ past=[];future=[];editGroup='';render();save()
+}
+function render(){
+ clearTimeout(timer);$('#toast').textContent='';document.documentElement.lang=locales[lang];document.title='QC Flow | '+t(T.name)
+ document.body.classList.toggle('dark',state.dark)
+ $('.subtitle').textContent=t('QC七つ道具');$('.cap').textContent=t('ツールを選択')
+ $('#right').innerHTML=`<span id="saved"></span><label class="lang">${ico('Columns3')}<select aria-label="Language" onchange="language(this.value)">${opts(languages.map((n,i)=>[i,n]),lang)}</select></label>${btn('motionToggle()','','Waves',state.moving?'icon active':'icon','背景の動き')}${btn('theme()','',state.dark?'Sun':'Moon','icon',state.dark?'明るい画面':'暗い画面')}${btn('help()','','CircleHelp','icon','使い方')}`
+ $('nav').innerHTML=keys.map(k=>`<button class="tool ${k===K?'picked':''}" onclick="go('${k}')" aria-pressed="${k===K}"><i>${ico(tools[k].icon)}</i><span>${t(tools[k].name)}<small>${t(tools[k].sub)}</small></span></button>`).join('')
+ $('#guide').innerHTML=btn('guide()','目的から選ぶ','Lightbulb','guide')
+ main.innerHTML=`<div class="row heading"><div><h1>${t(T.name)}${btn('help()','','Info','icon','使い方')}</h1><p>${t(T.desc)}</p></div>
+ <div class="actions">${btn('newSheet()','新規','FilePlus2')}${btn('importOpen()','CSV取込','Upload')}${btn('exportOpen()','CSV出力','Download')}${btn('png()','画像保存','ImageDown','primary png','PNG画像を保存')}</div></div>
+ <div class="work"><section class="panel data">
+ <div class="row sectiontitle"><h2>${ico('Table2')}${t('データ入力')}<small id="sample">${t('サンプル')}</small></h2>
+ <div class="tools"><button id="undo" class="icon" title="${t('元に戻す')}" onclick="historyMove()">${ico('Undo2')}</button><button class="icon" id="redo" title="${t('やり直す')}" onclick="historyMove(true)">${ico('Redo2')}</button></div></div>
+ <div class="entryactions">${btn('pasteOpen()','貼り付け','ClipboardPaste','mini')}${btn('loadSample()','入力例','RefreshCcw','mini')}${btn('settings()','列名','Pencil','mini')}</div>
+ <div id="table"></div><div id="error" aria-live="polite"></div>
+ <div class="below">${btn("insertRow()","行を追加","Plus","addrow")}<div id="pagination"></div></div>
+ ${K==='check'?'<div class="checks">'+btn('clearTally()','件数をリセット','RotateCcw','mini')+btn('transfer()','パレート図へ','ArrowRight','primary')+'</div>':''}
+ <div class="hint">${ico('ClipboardPaste')}${t('Excelの表をセルに直接貼り付けできます。')}</div></section>
+ <section class="panel preview"><div class="row sectiontitle"><h2>${ico('ChartNoAxesCombined')}${t('プレビュー')}</h2><div class="tools">${btn('enlarge()','','Maximize2','icon','拡大')}</div></div>
+ <div class="titleinput"><input id="title" maxlength="70" value="${esc(S.title)}" aria-label="${t('タイトル')}" placeholder="${t(K==='fish'?'問題':'タイトル')}"><label for="title">${ico('Pencil')}</label></div>
+ <div id="opt"></div><div id="plot" class="plot"></div><div id="chartHint" class="hint">${ico('MousePointerClick')}${t(K==='pareto'?'項目名・棒・件数をタップして編集':'図の項目や点をタップして編集')}</div><div id="stats"></div><div id="insight"></div></section></div>
+ <div class="foot">QC Flow　 /　 ${t('データはこのブラウザ内だけに保存されます。')}</div>`
+ $('#title').onblur=()=>editGroup=''
+ $('#title').oninput=e=>{before('title');S.title=e.target.value;changed();if(K==='fish')preview()}
+ $('#sample').hidden=!S.sample;$('#undo').disabled=!past.length;$('#redo').disabled=!future.length
+ drawTable();options();preview()
+ $('#guide button').innerHTML=ico('Lightbulb')+'<span>'+t('目的から選ぶ')+'</span>'
+ $('#guide button').title=t('目的から選ぶ')
+ if(innerWidth<=1000){const nav=$('nav'),picked=$('.picked');nav.scrollLeft+=picked.getBoundingClientRect().left-nav.getBoundingClientRect().left-10}
+}
+function theme(){state.dark=!state.dark;motionSync();document.body.classList.toggle('dark',state.dark);render();save()}
+function newSheet(){confirmDo(t('新規'),t('このツールの表を空にします。元に戻すこともできます。'),()=>{replace(fresh(K,false));focusCell(0,0)})}
+function loadSample(){confirmDo(t('入力例'),t('この表をサンプルに置き換えます。'),()=>replace(fresh(K)))}
+function clearTally(){confirmDo(t('件数をリセット'),t('項目を残してすべての件数を0にします。'),()=>{before();S.rows.forEach(r=>{if(r[0].trim())r[1]='0'});render();changed()})}
+function transfer(){
+ if(!ready())return
+ const rows=validation.data.map(r=>r.map(String)),title=S.title
+ confirmDo(t('パレート図へ'),t('現在のパレート図の表を、この集計で置き換えます。'),()=>{go('pareto');replace({...fresh('pareto',false),rows,title})})
+}
+function settings(){
+ modal(t('列名'),`<form>${S.cols.map((name,i)=>`<label>${t(T.cols[i])}<input required maxlength="38" class="column" value="${esc(name)}"></label>`).join('')}<button class="primary">${t('適用')}</button></form>`)
+ $('dialog form').onsubmit=e=>{e.preventDefault();let names=all('.column').map(x=>x.value.trim());if(names.some(n=>!n))return;before();S.cols=names;S.autoCols=false;dlg.close();render();changed()}
+}
+function guide(){
+ modal(t('目的から選ぶ'),'<div class="choices">'+keys.map(k=>`<button onclick="go('${k}')">${ico(tools[k].icon)}<span>${t(tools[k].name)}<small>${t(tools[k].desc)}</small></span>${ico('ChevronRight')}</button>`).join('')+'</div>')
+}
+function help(){
+ modal(t(T.name),`<p>${t(T.tip)}</p><h3>${t('使い方')}</h3><p>${t('「新規」で開始。表に直接入力、Excelから貼り付け、またはCSVを取り込めます。Enterで下へ、Tabで次のセルへ移動します。')}</p><p>${t('画像は白背景のPNGです。作業を残すときや他の端末に渡すときは入力CSVも保存してください。')}</p>${btn('guide()','目的から選ぶ','Lightbulb','primary')}`)
+}
+function drawTable(){
+ offset=Math.max(0,Math.min(offset,Math.floor((S.rows.length-1)/PAGE)*PAGE))
+ const check=K==='check'
+ $('#table').innerHTML=`<table class="${check?'count':''}"><thead><tr><th>#</th>${S.cols.map(c=>'<th>'+esc(c)+'</th>').join('')}<th></th></tr></thead><tbody>${S.rows.slice(offset,offset+PAGE).map((r,j)=>{
+ const i=j+offset
+ return `<tr><td>${i+1}</td>${r.map((v,c)=>{
+ let cell=`<input data-i="${i}" data-c="${c}" aria-label="${i+1} ${esc(S.cols[c])}" ${'nc'.includes(T.types[c])?'inputmode="'+(T.types[c]==='n'?'decimal':'numeric')+'"':''} value="${esc(v)}" autocomplete="off" placeholder="${esc(T.types[c]==='l'?i+1:check&&c===1?'0':'')}">`
+ return '<td>'+(check&&c===1?'<div class="counter">'+btn('countAt('+i+',-1)','','Minus','icon','減らす')+cell+btn('countAt('+i+',1)','','Plus','plus icon','増やす')+'</div>':cell)+'</td>'
+ }).join('')}<td>${btn('removeRow('+i+')','','Trash2','delete icon','行を削除')}</td></tr>`
+ }).join('')}</tbody></table>`
+ $('#pagination').innerHTML=S.rows.length>PAGE?btn('pageBy(-1)','','ChevronLeft','icon')+(offset+1)+'–'+Math.min(offset+PAGE,S.rows.length)+' / '+S.rows.length+btn('pageBy(1)','','ChevronRight','icon'):''
+ const box=$('#table')
+ box.oninput=e=>{
+ let cell=e.target,i=+cell.dataset.i,c=+cell.dataset.c
+ before(i+':'+c);S.rows[i][c]=cell.value;changed();preview()
+ }
+ box.onfocusout=()=>editGroup=''
+ box.onkeydown=e=>{
+ if(e.isComposing||e.target.tagName!=='INPUT'||!(e.key==='Enter'||e.key==='Tab'))return
+ let i=+e.target.dataset.i,c=+e.target.dataset.c,dir=e.shiftKey?-1:1
+ if(e.key==='Enter')i+=dir
+ else{c+=dir;if(c===T.cols.length){c=0;i++}if(c<0){i--;c=T.cols.length-1}}
+ if(i<0||i>=S.rows.length&&e.key==='Tab'&&!S.rows.at(-1).some(Boolean))return
+ e.preventDefault()
+ if(i===S.rows.length)insertRow(c)
+ else focusCell(i,c)
+ }
+ box.onpaste=e=>{
+ let text=e.clipboardData.getData('text/plain').trimEnd()
+ if(!/[\t\n\r]/.test(text))return
+ e.preventDefault()
+ try{const r=parseCSV(text,text.includes('\t')?'\t':',');pasteRows(r,+e.target.dataset.i,+e.target.dataset.c)}catch(err){notice(err.message)}
+ }
+}
+function pageBy(n){offset+=n*PAGE;drawTable();$('#table').scrollTop=0;preview()}
+function focusCell(i,c){
+ if(i<offset||i>=offset+PAGE){offset=Math.floor(i/PAGE)*PAGE;drawTable();preview()}
+ const input=$('#table input[data-i="'+i+'"][data-c="'+c+'"]');if(input){input.focus();input.select()}
+}
+function countAt(i,k){
+ let r=S.rows[i]
+ if(!r[0].trim()){focusCell(i,0);return notice(t('項目名を入力してください。'))}
+ const val=r[1].trim()?number(r[1]):0
+ if(!Number.isInteger(val)||val<0||val+k>1e12)return focusCell(i,1)
+ before();r[1]=String(Math.max(0,val+k));$('#table input[data-i="'+i+'"][data-c="1"]').value=r[1];changed();preview()
+}
+function insertRow(c=0){
+ if(S.rows.length>=MAX)return notice(t('上限は10,000行です。'))
+ before();S.rows.push(S.cols.map(()=>''));offset=Math.floor((S.rows.length-1)/PAGE)*PAGE;drawTable();changed();focusCell(S.rows.length-1,c);preview()
+}
+function removeRow(i){
+ before();S.rows.splice(i,1);if(!S.rows.length)S.rows.push(S.cols.map(()=>''));drawTable();changed();preview()
+}
+function setting(name,v){before();S[name]=v;changed(false);options();preview()}
+function options(){
+ const choose=(key,choices)=>`<select onchange="setting('${key}',this.value)">${opts(choices,S[key])}</select>`
+ const tick=(key,label)=>`<label><input type="checkbox" ${S[key]?'checked':''} onchange="setting('${key}',this.checked)">${t(label)}</label>`
+ $('#opt').innerHTML=({
+ pareto:tick('threshold','80%の目安線'),scatter:tick('trend','回帰直線'),
+ hist:t('階級数')+'<select onchange="setting(\'bins\',+this.value)">'+opts([[0,'自動'],...range(30).map(i=>[i+1,String(i+1)])],S.bins)+'</select>',
+ strata:choose('group',[['mean','平均'],['sum','合計'],['count','データ数']]),
+ control:choose('kind',[['individual','個別値管理図'],['line','折れ線グラフ'],['bar','棒グラフ']])
+ })[K]||''
+}
+function preview(){
+ validation=validate()
+ const {data,errors}=validation,issue=errors[0]
+ all('#table input.bad').forEach(e=>e.classList.remove('bad'))
+ for(let err of errors)if(err.i>=offset&&err.i<offset+PAGE)$('#table input[data-i="'+err.i+'"][data-c="'+err.c+'"]')?.classList.add('bad')
+ $('#error').innerHTML=issue?`<button onclick="focusCell(${issue.i},${issue.c})">${ico('CircleAlert')}${esc(issue.msg)}</button>`:''
+ analysis=analyze(data)
+ chart=analysis.empty?null:graph(analysis)
+ const warning=analysis.empty||chart?.error
+ $('#chartHint').hidden=!!warning
+ $('#plot').innerHTML=warning?'<div class="empty">'+ico(T.icon)+esc(warning)+'</div>':svg(chart.W,chart.H,chart.content)
+ const img=$('#plot > svg')
+ if(img){img.style.setProperty('--plot-width',chart.W<=800?'0px':Math.round(chart.W*.7)+'px');img.style.maxHeight=chart.H>475?'none':'430px'}
+ $('#stats').innerHTML=(analysis.stats||[]).map(([label,v])=>'<div>'+esc(label)+'<strong>'+esc(v)+'</strong></div>').join('')
+ $('#insight').innerHTML=issue?ico('CircleAlert')+esc(t('入力エラーの行を除いて表示中です。')):analysis.insight?ico('Lightbulb')+'<span>'+esc(analysis.insight)+'</span>':''
+}
+function ready(requireChart=false){
+ if(validation.errors.length){let x=validation.errors[0];focusCell(x.i,x.c);notice(x.msg);return false}
+ if(analysis.empty||requireChart&&chart.error){notice(analysis.empty||chart.error);return false}
+ return true
+}
+function enlarge(){
+ if(!ready(true))return
+ modal(S.title||t(T.name),'<div class="plot">'+svg(chart.W,chart.H,chart.content)+'</div><div class="actions">'+btn('dlg.close();png()','画像保存','ImageDown','primary')+'</div>','large')
+ $('dialog .plot svg').style.minWidth=chart.W*.8+'px'
+}
+
+
+// Convert a sorted or aggregated chart mark to its original, non-empty input rows.
+function markRows(index,part){
+ const {indices,data}=validation
+ if(K==='hist')return analysis.items[index].rows.map(i=>indices[i])
+ if(K==='check'||K==='control')return [indices[index]]
+ if(K==='scatter')return indices.filter((_,i)=>data[i][0]===data[index][0]&&data[i][1]===data[index][1])
+ const name=K==='fish'?analysis.branches[index][0]:analysis.items[index].name
+ const rows=indices.filter((_,i)=>data[i][0]===name)
+ return part.startsWith('cause')?[rows[Number(part.slice(5))]]:rows
+}
+
+function openMark(event){
+ const mark=event.target.closest('.plot [data-mark]')
+ if(!mark||$('.point-edit'))return
+ if(event.type==='keydown'&&(!['Enter',' '].includes(event.key)||event.repeat))return
+ event.preventDefault()
+ const part=mark.dataset.part,index=+mark.dataset.mark,problem=part==='problem'
+ const rows=problem?[]:markRows(index,part)
+ const labels=problem?[t('問題')]:S.cols
+ const types=problem?'t':T.types
+ const editor=document.createElement('dialog')
+ const zoom=dlg.open&&dlg.classList.contains('large')
+ editor.className='point-edit'
+ editor.setAttribute('aria-label',t('グラフから編集'))
+ const picker=rows.length<=1?'':`<label>${t('元の行を選択')}<select id="sourceRow">${rows.map(i=>'<option value="'+i+'">'+esc(t('{0}行目',i+1)+' · '+S.rows[i].join('  /  ').slice(0,70))+'</option>').join('')}</select></label>`
+ editor.innerHTML=`<form><div class="row"><h2>${ico('Pencil')}${t('グラフから編集')}</h2><small></small></div>${picker}
+ ${labels.map((name,c)=>{
+  const count=types[c]==='c'
+  return `<div class="edit-col"><label for="val${c}">${esc(name)}</label><div class="stepper">
+  ${count?'<button type="button" data-delta="-1" aria-label="'+t('減らす')+'">'+ico('Minus')+'</button>':''}
+  <input id="val${c}" autocomplete="off" inputmode="${count?'numeric':types[c]==='n'?'decimal':'text'}" ${problem?'maxlength="70"':''} enterkeyhint="done">
+  ${count?'<button type="button" data-delta="1" aria-label="'+t('増やす')+'">'+ico('Plus')+'</button>':''}
+  </div></div>`
+ }).join('')}
+ <div role="alert"></div><div class="actions"><button type="button" class="cancel">${t('キャンセル')}</button><button type="submit" class="primary">${ico('Check')}${t('適用')}</button></div></form>`
+ document.body.append(editor)
+ const inputs=[...editor.querySelectorAll('input')],pick=editor.querySelector('select'),msg=editor.querySelector('[role=alert]')
+ let row=rows[0]
+ const anchor=mark.getBoundingClientRect()
+ const px=event.type==='keydown'?anchor.left+anchor.width/2:event.clientX
+ const py=event.type==='keydown'?anchor.bottom:event.clientY
+ function position(){
+  const viewport=window.visualViewport
+  const h=viewport?.height||innerHeight,w=viewport?.width||innerWidth
+  editor.style.maxHeight=(h-18)+'px'
+  const top=py+14+editor.offsetHeight<h?py+12:py-editor.offsetHeight-12
+  editor.style.left=((viewport?.offsetLeft||0)+Math.max(8,Math.min(w-editor.offsetWidth-8,px-editor.offsetWidth/2)))+'px'
+  editor.style.top=((viewport?.offsetTop||0)+Math.max(8,Math.min(h-editor.offsetHeight-8,top)))+'px'
+ }
+ function syncInputs(){
+  if(pick)row=+pick.value
+  editor.querySelector('small').textContent=problem?'':t('{0}行目',row+1)
+  inputs.forEach((el,c)=>el.value=problem?S.title:S.rows[row][c])
+  msg.textContent=''
+  const target=part==='category'?inputs[0]:inputs.at(-1)
+  target.focus({preventScroll:true});target.select()
+ }
+ if(pick)pick.onchange=syncInputs
+ editor.querySelector('.cancel').onclick=()=>editor.close()
+ editor.onclick=e=>{
+  if(e.target===editor){
+   const b=editor.getBoundingClientRect()
+   if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)editor.close()
+   return
+  }
+  const btn=e.target.closest('[data-delta]')
+  if(!btn)return
+  const el=inputs.at(-1),n=el.value.trim()?number(el.value):0
+  if(!Number.isSafeInteger(n)||n<0){el.focus();el.select();return}
+  el.value=String(Math.max(0,n+Number(btn.dataset.delta)))
+  msg.textContent=''
+ }
+ editor.onclose=()=>{
+  window.visualViewport?.removeEventListener('resize',position)
+  editor.remove()
+ }
+ editor.querySelector('form').onsubmit=e=>{
+  e.preventDefault()
+  const values=inputs.map(input=>input.value.trim())
+  if(!problem){
+   const issue=validate({...S,rows:[values]}).errors[0]
+   if(issue||!values.some(Boolean)){
+    const c=issue?.c??0
+    msg.textContent=issue?issue.msg.replace(t('{0}行目',1),t('{0}行目',row+1)):t('未入力です')
+    position();inputs[c].focus();inputs[c].select();return
+   }
+  }
+  editor.close()
+  if(problem?values[0]===S.title:values.every((v,i)=>v===S.rows[row][i]))return
+  before()
+  if(problem){S.title=values[0];$('#title').value=S.title}
+  else{
+   S.rows[row]=values
+   offset=Math.floor(row/PAGE)*PAGE
+   drawTable()
+   const box=$('#table'),tr=box.querySelector('[data-i="'+row+'"]').closest('tr')
+   const rel=tr.getBoundingClientRect().top-box.getBoundingClientRect().top
+   if(rel<38||rel+tr.offsetHeight>box.clientHeight)box.scrollTop+=rel-box.clientHeight/2
+  }
+  changed();preview()
+  if(zoom){
+   if(!chart||chart.error){dlg.close();return}
+   const plot=dlg.querySelector('.plot')
+   plot.innerHTML=svg(chart.W,chart.H,chart.content)
+   plot.querySelector('svg').style.minWidth=chart.W*.8+'px'
+   dlg.querySelector('h2').textContent=S.title||t(T.name)
+  }
+ }
+ editor.showModal()
+ position();syncInputs()
+ window.visualViewport?.addEventListener('resize',position)
+}
+document.addEventListener('click',openMark)
+document.addEventListener('keydown',openMark)
+
+;
+function parseCSV(raw,sep){
+ const str=raw.replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n')
+ if(!sep){
+ const first=str.split('\n')[0].replace(/"(?:[^"]|"")*"/g,'')
+ sep=['\t',',',';'].sort((a,b)=>first.split(b).length-first.split(a).length)[0]
+ }
+ let result=[],row=[],field='',quoted=false
+ for(let i=0;i<=str.length;i++){
+ const c=str[i]
+ if(quoted){
+ if(c===undefined)throw Error(t('引用符が閉じていません。'))
+ if(c==='"'){if(str[i+1]==='"'){field+='"';i++}else quoted=false}
+ else field+=c
+ }else if(c==='"'&&!field)quoted=true
+ else if(c===sep||c==='\n'||c===undefined){
+ row.push(field.replace(/\n/g,' '));field=''
+ if(row.length>500)throw Error(t('列数が多すぎます。'))
+ if(c!==sep){
+ if(row.some(x=>x.trim()))result.push(row)
+ if(result.length>MAX+1)throw Error(t('上限は10,000行です。'))
+ row=[]
+ }
+ }else field+=c
+ }
+ return result
+}
+function pasteRows(r,i,c){
+ if(!r.length)return
+ if(i===0&&c===0&&S.sample)return mapping(r)
+ if(i+r.length>MAX)return notice(t('上限は10,000行です。'))
+ if(r.some(row=>row.length+c>S.cols.length)||i===0&&c===0&&hasHeader(r))return mapping(r)
+ before()
+ while(S.rows.length<i+r.length)S.rows.push(S.cols.map(()=>''))
+ r.forEach((row,j)=>row.forEach((v,k)=>S.rows[i+j][c+k]=v))
+ drawTable();changed();preview();focusCell(i,c)
+}
+function hasHeader(rows){
+ if(rows[0]?.length===1&&K==='control')return isNaN(number(rows[0][0]))
+ return rows.length>0&&rows[0].some((v,c)=>v===S.cols[c]||v===T.cols[c]||v===t(T.cols[c])||v.trim()&&'nc'.includes(T.types[c]||'t')&&Number.isNaN(number(v)))
+}
+function pasteOpen(){
+ modal(t('貼り付け'),`<p>${t('Excelの表やCSVを貼り付けてください。')}</p><textarea id="paste" rows="8" autofocus></textarea><div id="loaderr"></div>${actions('readPaste()','次へ')}`)
+}
+function readPaste(){
+ try{mapping(parseCSV($('#paste').value))}catch(e){$('#loaderr').textContent=e.message}
+}
+function importOpen(){$('#file').value='';$('#file').click()}
+let pending=[],buffer,importName=''
+$('#file').onchange=async e=>{
+ const f=e.target.files[0];if(!f)return
+ if(f.size>10*1024*1024)return notice(t('10 MB以下のファイルを選択してください。'))
+ try{
+ buffer=await f.arrayBuffer();importName=f.name.replace(/\.[^.]+$/,'').slice(0,70)
+ let enc='utf-8'
+ try{new TextDecoder('utf-8',{fatal:true}).decode(buffer)}catch{enc=lang===2?'gb18030':'shift_jis'}
+ decodeFile(enc)
+ }catch(err){notice(t('読み込めませんでした。'))}
+}
+function decodeFile(enc){
+ try{mapping(parseCSV(new TextDecoder(enc).decode(buffer)),enc)}
+ catch(e){notice(e.message)}
+}
+function mapping(rows,enc=''){
+ if(!rows.length)throw Error(t('データがありません。'))
+ pending=rows
+ const maxCols=Math.max(...rows.map(r=>r.length))
+ let header=hasHeader(rows)
+ const fields=S.cols.map((name,i)=>{
+ let def=rows[0].findIndex(n=>n===name)
+ if(def<0)def=maxCols===1&&K==='control'?(i===0?-1:0):i>=maxCols?-1:i
+ const choices=[[-1,'割り当てなし'],...range(maxCols).map(j=>[j,(j+1)+' · '+(rows[0][j]||'').slice(0,32)])]
+ return `<label>${esc(name)}<select class="map">${opts(choices,def)}</select></label>`
+ }).join('')
+ modal(t('取込プレビュー'),`<p>${t(T.name)} · ${rows.length} ${t('行')}</p><div class="raw"><table>${rows.slice(0,4).map(r=>'<tr>'+r.map(v=>'<td>'+esc(v.slice(0,75))+'</td>').join('')+'</tr>').join('')}</table></div>
+ ${enc?'<select id="encoding" onchange="decodeFile(this.value)">'+opts([['utf-8','UTF-8'],['shift_jis','Shift_JIS'],['gb18030','GB18030'],['utf-16le','UTF-16LE']],enc)+'</select>':''}
+ <label class="inline"><input type="checkbox" id="head" ${header?'checked':''}>${t('先頭行を列名にする')}</label>
+ <div class="mapping">${fields}</div>
+ <label class="inline"><input id="append" type="checkbox">${t('現在の表に追加（オフなら置換）')}</label>
+ <div id="loaderr"></div>${actions('commitImport()','取り込む')}`)
+}
+function commitImport(){
+ const append=$('#append').checked,header=$('#head').checked,map=all('.map').map(e=>+e.value)
+ const rows=pending.slice(header?1:0).map((r,j)=>map.map((k,c)=>k===-1&&T.types[c]==='l'?'':r[k]??'')).filter(r=>r.some(x=>x.trim()))
+ const sheet=structuredClone(S)
+ sheet.sample=false
+ if(!append){
+ sheet.rows=[]
+ sheet.title=$('#encoding')?importName:''
+ if(header){sheet.cols=map.map((i,j)=>pending[0][i]?.trim()||S.cols[j]);sheet.autoCols=false}
+ }
+ sheet.rows=sheet.rows.filter(r=>r.some(x=>x.trim())).concat(rows)
+ const issue=validate(sheet).errors[0]
+ const err=!rows.length?t('データがありません。'):sheet.rows.length>MAX?t('上限は10,000行です。'):issue?.msg
+ if(err){$('#loaderr').textContent=err;return}
+ dlg.close();replace(sheet);notice(t('{0}行を取り込みました。',rows.length))
+}
+function download(blob,file){
+ const url=URL.createObjectURL(blob),a=document.createElement('a')
+ a.href=url;a.download=file.replace(/[\\/:*?"<>|\x00-\x1f]/g,'_');document.body.append(a);a.click();a.remove()
+ setTimeout(()=>URL.revokeObjectURL(url),30000)
+}
+function exportOpen(){
+ modal(t('CSV出力'),`<p>${t('Excel用 UTF-8（BOM付き）')}</p><div class="choices">
+ ${btn("writeCSV('input')","入力データ","Table2")}
+ ${btn("writeCSV('result')","集計結果","ChartNoAxesCombined")}
+ ${btn("writeCSV('template')","空のテンプレート","FileSpreadsheet")}</div>`)
+}
+function asCsv(rows){
+ return '\ufeff'+rows.map(r=>r.map(v=>{
+ let s=String(v??'')
+ if(/^\s*[=+@\-＝＋＠－]/.test(s)&&!Number.isFinite(number(s)))s="'"+s
+ return '"'+s.replaceAll('"','""')+'"'
+ }).join(',')).join('\r\n')+'\r\n'
+}
+function writeCSV(mode){
+ dlg.close()
+ if(mode!=='template'&&!ready())return
+ const rows=mode==='template'?[S.cols]:mode==='result'?analysis.result:[S.cols,...S.rows.filter(r=>r.some(s=>s.trim()))]
+ const file=(mode==='template'?t(T.name)+'_template':S.title||t(T.name))+(mode==='result'?'_'+t('集計結果'):'')+'.csv'
+ download(new Blob([asCsv(rows)],{type:'text/csv;charset=utf-8'}),file)
+}
+async function png(){
+ if(!ready(true))return
+ const {W,H,content}=graph(analysis,true),w=W+80,h=H+230,scale=Math.min(2,15900/w,15900/h,Math.sqrt(24000000/(w*h)))
+ let title=S.title||t(T.name),labels=analysis.stats
+ const tag=(x,y,s,size,color,max)=>`<text x="${x}" y="${y}" font-size="${size}" fill="${color}" font-weight="600" ${Array.from(String(s)).length*size>max?'textLength="'+max+'" lengthAdjust="spacingAndGlyphs"':''}>${esc(s)}</text>`
+ let markup=svg(w,h,`<rect width="100%" height="100%" fill="#ffffff"/>${tag(40,40,t(T.name),17,'#008278',w-80)}${tag(40,83,title,29,'#102e40',w-80)}<g transform="translate(40,104)">${content}</g>
+ <rect x="40" y="${h-111}" width="${W}" height="84" rx="12" fill="#eff7f7"/>${labels.map(([k,v],i)=>{let x=62+i*W/labels.length,limit=W/labels.length-36;return tag(x,h-79,k,15,'#446174',limit)+tag(x,h-47,v,22,'#103948',limit)}).join('')}`)
+ const img=new Image(),url=URL.createObjectURL(new Blob([markup],{type:'image/svg+xml;charset=utf-8'}))
+ try{
+ img.src=url;await img.decode()
+ const canvas=document.createElement('canvas');canvas.width=Math.round(w*scale);canvas.height=Math.round(h*scale)
+ canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height)
+ const blob=await new Promise(done=>canvas.toBlob(done,'image/png'))
+ if(!blob)throw Error()
+ download(blob,title+'.png')
+ }catch{notice(t('画像を保存できませんでした。'))}finally{URL.revokeObjectURL(url)}
+}
+;
+keys.forEach((k,i)=>dictionary.set(tools[k].tip,[tools[k].tip,...toolHelp[i]]))
+const canvas=$('canvas'),ctx=canvas.getContext('2d')
+let width,height,frame,time=0,x=.55,y=.33,tx=x,ty=y,last=0
+function scale(){
+ width=innerWidth;height=innerHeight;let d=Math.min(devicePixelRatio,1.5)
+ canvas.width=width*d;canvas.height=height*d;ctx.setTransform(d,0,0,d,0,0);paint()
+}
+function paint(){
+ const c=ctx,{sin,cos,PI}=Math
+ c.clearRect(0,0,width,height)
+ const m=(x-.5)*115,l=(y-.5)*88
+ $('.halo').style.transform='translate3d('+m+'px,'+l+'px,0)'
+ c.save()
+ if(!state.dark){
+ for(const [p,q,r,j] of [[.57,.14,115,1],[.72,.095,48,-1],[.8,.48,190,1],[.17,.83,116,-1],[.94,.89,83,1],[.36,.04,42,-1],[.99,.25,75,1],[.49,.21,25,-1],[.21,.22,70,1],[.42,.94,59,1]]){
+ const X=p*width+j*m*.72+19*sin(time*.46+r),Y=q*height+l*j*.61+17*cos(time*.38+r),R=r*(width<700?.63:1)
+ const fill=c.createRadialGradient(X-R*.31,Y-R*.44,1,X,Y,R)
+ fill.addColorStop(0,'#ffffffec');fill.addColorStop(.3,'#eeffff59');fill.addColorStop(.85,'#2cc9be23');fill.addColorStop(1,'#63c8e019')
+ c.fillStyle=fill;c.beginPath();c.arc(X,Y,R,0,2*PI);c.fill()
+ c.strokeStyle='#ffffffcf';c.lineWidth=1.6;c.stroke()
+ c.beginPath();c.arc(X,Y,R-5,PI*.83,PI*1.73);c.stroke()
+ c.fillStyle='#ffffffcf';c.beginPath();c.arc(X-R*.42,Y-R*.67,R*.055,0,2*PI);c.fill()
+ }
+ }else{
+ for(let k=0;k<2;k++){
+ const grad=c.createLinearGradient(0,0,width,0)
+ ;['#5caaff','#4be4e3','#8185ff','#de8fff','#62aeff'].forEach((z,i)=>grad.addColorStop(i/4,z))
+ c.strokeStyle=grad
+ for(let j=0;j<38;j++){
+ c.globalAlpha=.48*(1-j/40);c.lineWidth=.97;c.beginPath()
+ for(let a=-4;a<width+8;a+=7){
+ const u=(a+m*(k?1:-1))/width
+ c.lineTo(a,144+92*cos(u*8+time*.42+j*.019+k)+60*sin(u*13-j*.043+k-time*.31)+j*1.86+l*(k?.76:-.8))
+ }
+ c.stroke()
+ }}
+ for(let i=0;i<170;i++){c.globalAlpha=.38+.32*cos(i+time);c.fillStyle='#d8faff';c.fillRect(width*(i*.7548%1)+m*.27,height*((i*.4305+.005*time)%1)+l*.28,1.6,1.6)}
+ }
+ c.restore()
+}
+function tick(ms){
+ if(ms-last>32){time+=Math.min(.07,(ms-last)*.001);last=ms;x+=(tx-x)*.17;y+=(ty-y)*.17;paint()}
+ frame=requestAnimationFrame(tick)
+}
+function motionSync(){
+ cancelAnimationFrame(frame)
+ document.body.classList.toggle('still',!state.moving)
+ if(!state.moving){x=tx=.55;y=ty=.33}
+ paint()
+ if(state.moving&&!document.hidden)frame=requestAnimationFrame(tick)
+}
+function motionToggle(){state.moving=!state.moving;motionSync();render();save()}
+window.addEventListener('pointermove',e=>{if(state.moving){tx=e.clientX/width;ty=e.clientY/height}},{passive:true})
+window.addEventListener('resize',scale)
+document.addEventListener('visibilitychange',motionSync)
+window.addEventListener('pagehide',save)
+scale();motionSync();render();save()
+</script>
+</body></html>
+
+<!--ISC License
+
+Copyright (c) 2026 Lucide Icons and Contributors
+
+Permission to use, copy, modify, and/or distribute this software for any
+purpose with or without fee is hereby granted, provided that the above
+copyright notice and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+
+---
+
+The following Lucide icons are derived from the Feather project:
+
+airplay, alert-circle, alert-octagon, alert-triangle, aperture, arrow-down-circle, arrow-down-left, arrow-down-right, arrow-down, arrow-left-circle, arrow-left, arrow-right-circle, arrow-right, arrow-up-circle, arrow-up-left, arrow-up-right, arrow-up, at-sign, calendar, cast, check, chevron-down, chevron-left, chevron-right, chevron-up, chevrons-down, chevrons-left, chevrons-right, chevrons-up, circle, clipboard, clock, code, columns, command, compass, corner-down-left, corner-down-right, corner-left-down, corner-left-up, corner-right-down, corner-right-up, corner-up-left, corner-up-right, crosshair, database, divide-circle, divide-square, dollar-sign, download, external-link, feather, frown, hash, headphones, help-circle, info, italic, key, layout, life-buoy, link-2, link, loader, lock, log-in, log-out, maximize, meh, minimize, minimize-2, minus-circle, minus-square, minus, monitor, moon, more-horizontal, more-vertical, move, music, navigation-2, navigation, octagon, pause-circle, percent, plus-circle, plus-square, plus, power, radio, rss, search, server, share, shopping-bag, sidebar, smartphone, smile, square, table-2, tablet, target, terminal, trash-2, trash, triangle, tv, type, upload, x-circle, x-octagon, x-square, x, zoom-in, zoom-out
+
+The MIT License (MIT) (for the icons listed above)
+
+Copyright (c) 2013-present Cole Bemis
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+-->
