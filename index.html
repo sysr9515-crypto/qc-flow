@@ -211,6 +211,24 @@ dialog.qr-dialog{width:min(420px,95vw);text-align:center}
 .qr-dialog .actions button{flex:1 0 auto;min-height:42px;padding:0 10px}
 .qr-dialog .copy-status:not(:empty){margin-top:12px;font-size:13px;color:var(--accent)}
 @media(max-width:400px){dialog.qr-dialog{padding:16px}.qr-dialog .actions button{font-size:13px;padding:0 7px;gap:5px}}
+
+/* Floating bottom tab bar (icon only) */
+#layout{grid-template-columns:minmax(0,1fr)}
+body{padding-bottom:104px}
+aside{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));z-index:60;display:flex;align-items:center;gap:2px;width:min(680px,calc(100vw - 24px));padding:8px 10px;border-radius:999px;background:color-mix(in srgb,var(--surface) 62%,transparent);border:1px solid color-mix(in srgb,var(--edge) 70%,transparent);box-shadow:0 14px 38px #102f3626,inset 0 1px 0 #ffffff99;backdrop-filter:blur(20px) saturate(1.5);-webkit-backdrop-filter:blur(20px) saturate(1.5)}
+.cap{display:none}
+nav{flex:1;min-width:0;display:flex;gap:2px;overflow:visible}
+.tool{flex:1 1 0;min-width:0;min-height:52px;padding:6px 2px;border-radius:999px;justify-content:center;gap:0}
+.tool>span{display:none}
+.tool i{height:34px;width:34px;background:transparent;color:var(--muted)}
+.tool svg{width:24px;height:24px}
+.tool:hover:not(:disabled){background:color-mix(in srgb,var(--hover) 65%,transparent)}
+.tool.picked{background:color-mix(in srgb,var(--active) 78%,transparent);color:var(--accent);box-shadow:inset 0 1px 0 #ffffff80}
+.tool.picked i{background:transparent;color:var(--accent)}
+#guide{border:none;padding:0;margin:0 0 0 2px;flex:none}
+.guide{width:44px;height:52px;padding:0;border-radius:999px;background:transparent}
+.guide span{display:none}
+@media(max-width:550px){aside{width:calc(100vw - 16px);padding:6px 8px;bottom:calc(10px + env(safe-area-inset-bottom))}.tool{min-height:48px}.guide{width:38px;height:48px}.tool svg{width:22px;height:22px}body{padding-bottom:92px}}
 </style>
 <body>
 <div class="sky" aria-hidden="true"><div class="halo"></div><canvas></canvas></div>
@@ -828,7 +846,7 @@ function render(){
  document.body.classList.toggle('dark',state.dark)
  $('.subtitle').textContent=t('QC七つ道具');$('.cap').textContent=t('ツールを選択')
  $('#right').innerHTML=`<span id="saved"></span><label class="lang">${ico('Columns3')}<select aria-label="Language" onchange="language(this.value)">${opts(languages.map((n,i)=>[i,n]),lang)}</select></label>${btn('motionToggle()','','Waves',state.moving?'icon active':'icon','背景の動き')}${btn('theme()','',state.dark?'Sun':'Moon','icon',state.dark?'明るい画面':'暗い画面')}${btn('showQR()','QR','QrCode','icon show-qr','QRコードでアプリを共有')}${btn('help()','','CircleHelp','icon','使い方')}`
- $('nav').innerHTML=keys.map(k=>`<button class="tool ${k===K?'picked':''}" onclick="go('${k}')" aria-pressed="${k===K}"><i>${ico(tools[k].icon)}</i><span>${t(tools[k].name)}<small>${t(tools[k].sub)}</small></span></button>`).join('')
+ $('nav').innerHTML=keys.map(k=>`<button class="tool ${k===K?'picked':''}" onclick="go('${k}')" aria-pressed="${k===K}" title="${t(tools[k].name)}" aria-label="${t(tools[k].name)}"><i>${ico(tools[k].icon)}</i><span>${t(tools[k].name)}<small>${t(tools[k].sub)}</small></span></button>`).join('')
  $('#guide').innerHTML=btn('guide()','目的から選ぶ','Lightbulb','guide')
  main.innerHTML=`<div class="row heading"><div><h1>${t(T.name)}${btn('help()','','Info','icon','使い方')}</h1><p>${t(T.desc)}</p></div>
  <div class="actions">${btn('newSheet()','新規','FilePlus2')}${btn('importOpen()','CSV取込','Upload')}${btn('exportOpen()','CSV出力','Download')}${btn('png()','画像保存','ImageDown','primary png','PNG画像を保存')}</div></div>
